@@ -25,7 +25,6 @@ import br.com.semesperanca.frontendleads.presentation.agencies.RealEstateAgencyV
 import br.com.semesperanca.frontendleads.presentation.agencies.realEstateAgencyFormDefaults
 import br.com.semesperanca.frontendleads.presentation.agencies.toCreateRealEstateAgencyRequest
 import br.com.semesperanca.frontendleads.presentation.agencies.toUpdateRealEstateAgencyRequest
-import br.com.semesperanca.frontendleads.presentation.auth.LoginScreen
 import br.com.semesperanca.frontendleads.presentation.auth.LoginViewModel
 import br.com.semesperanca.frontendleads.presentation.branches.BranchOfficeFormScreen
 import br.com.semesperanca.frontendleads.presentation.branches.BranchOfficeViewModel
@@ -44,6 +43,7 @@ import br.com.semesperanca.frontendleads.presentation.leads.leadFormSections
 import br.com.semesperanca.frontendleads.presentation.leads.toCreateLeadRequest
 import br.com.semesperanca.frontendleads.presentation.leads.toUpdateLeadRequest
 import br.com.semesperanca.frontendleads.presentation.navigation.AppNavKey
+import br.com.semesperanca.frontendleads.presentation.navigation.AuthNavigation
 import br.com.semesperanca.frontendleads.presentation.navigation.Navigator
 import br.com.semesperanca.frontendleads.presentation.navigation.rememberAppNavigationState
 import br.com.semesperanca.frontendleads.presentation.properties.PropertiesScreen
@@ -77,7 +77,7 @@ fun AppNavigation() {
     val ownAgentId = currentUser?.id?.takeIf { isAgent }
 
     if (!authState.isAuthenticated) {
-        LoginScreen(viewModel = loginViewModel)
+        AuthNavigation(loginViewModel = loginViewModel)
         return
     }
 

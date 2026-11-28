@@ -23,7 +23,11 @@ fun FormActions(
     modifier: Modifier = Modifier,
     saveLabel: String = "Gravar",
     clearLabel: String = "Limpar Campos",
+    loadingLabel: String = "Gravando...",
     isLoading: Boolean = false,
+    showClear: Boolean = true,
+    secondaryLabel: String? = null,
+    onSecondary: () -> Unit = {},
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -40,23 +44,43 @@ fun FormActions(
             modifier = Modifier.weight(1f).height(46.dp),
         ) {
             Text(
-                text = if (isLoading) "Gravando..." else saveLabel,
+                text = if (isLoading) loadingLabel else saveLabel,
                 color = AppColors.White,
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        Button(
-            onClick = onClear,
-            enabled = !isLoading,
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.Transparent,
-                contentColor = AppColors.Gray700,
-            ),
-            border = BorderStroke(1.dp, AppColors.Gray300),
-            modifier = Modifier.weight(1f).height(46.dp),
-        ) {
-            Text(text = clearLabel, color = AppColors.Gray700, fontWeight = FontWeight.SemiBold)
+        if (secondaryLabel != null) {
+            Button(
+                onClick = onSecondary,
+                enabled = !isLoading,
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = AppColors.Emerald600,
+                ),
+                border = BorderStroke(1.dp, AppColors.Emerald600),
+                modifier = Modifier.weight(1f).height(46.dp),
+            ) {
+                Text(
+                    text = secondaryLabel.orEmpty(),
+                    color = AppColors.Emerald600,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        } else if (showClear) {
+            Button(
+                onClick = onClear,
+                enabled = !isLoading,
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = AppColors.Gray700,
+                ),
+                border = BorderStroke(1.dp, AppColors.Gray300),
+                modifier = Modifier.weight(1f).height(46.dp),
+            ) {
+                Text(text = clearLabel, color = AppColors.Gray700, fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }

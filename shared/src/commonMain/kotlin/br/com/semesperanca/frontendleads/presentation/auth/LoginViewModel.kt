@@ -64,6 +64,10 @@ class LoginViewModel(
         }
     }
 
+    fun refreshAuthentication() {
+        _uiState.update { it.copy(isAuthenticated = repository.isLoggedIn()) }
+    }
+
     fun logout() {
         repository.logout()
         _uiState.update { AuthUiState() }

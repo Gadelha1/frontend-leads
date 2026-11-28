@@ -12,3 +12,10 @@ data class LoginRequest(
 data class LoginResponse(
     val token: String,
 )
+
+@Serializable
+data class RegisterRequest(
+    val name: String,
+    val email: String,
+    val password: String,
+)
