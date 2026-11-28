@@ -219,7 +219,7 @@ fun AppNavigation() {
                         }
                         PropertyFormScreen(
                             isEditing = id != null,
-                            sections = propertyFormSections(state.branchOffices, isEditing = id != null),
+                            sections = propertyFormSections(state.branchOffices),
                             values = values,
                             onValueChange = { k, v -> values[k] = v },
                             isLoading = state.isLoading,
@@ -233,7 +233,7 @@ fun AppNavigation() {
                             },
                             onClear = {
                                 values.clear()
-                                values.putAll(propertyFormDefaults())
+                                values.putAll(key.values)
                             },
                             onBack = onBack,
                         )
