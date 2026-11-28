@@ -12,6 +12,7 @@ import br.com.semesperanca.frontendleads.data.dto.BranchOfficeDto
 import br.com.semesperanca.frontendleads.data.dto.PropertyDto
 import br.com.semesperanca.frontendleads.data.dto.RealEstateAgencyDto
 import br.com.semesperanca.frontendleads.data.dto.TeamDto
+import br.com.semesperanca.frontendleads.data.storage.SessionStorage
 import br.com.semesperanca.frontendleads.presentation.activities.ActivityFormScreen
 import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesScreen
 import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesViewModel
@@ -63,12 +64,17 @@ import br.com.semesperanca.frontendleads.presentation.teams.toUpdateTeamRequest
 import br.com.semesperanca.frontendleads.presentation.users.UserFormSheet
 import br.com.semesperanca.frontendleads.presentation.users.UsersScreen
 import br.com.semesperanca.frontendleads.presentation.users.UsersViewModel
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AppNavigation() {
     val loginViewModel: LoginViewModel = koinViewModel()
     val authState by loginViewModel.uiState.collectAsState()
+    val session: SessionStorage = koinInject()
+    val currentUser = session.currentUser()
+    val isAgent = currentUser?.role == "REAL_ESTATE_AGENT"
+    val ownAgentId = currentUser?.id?.takeIf { isAgent }
 
     if (!authState.isAuthenticated) {
         LoginScreen(viewModel = loginViewModel)
@@ -97,7 +103,9 @@ fun AppNavigation() {
                                 )
                             },
                             onCreate = {
-                                navigator.navigate(AppNavKey.LeadForm(values = leadFormDefaults()))
+                                navigator.navigate(
+                                    AppNavKey.LeadForm(values = leadFormDefaults(currentAgentId = ownAgentId)),
+                                )
                             },
                         )
                     }
@@ -117,7 +125,12 @@ fun AppNavigation() {
                         }
                         LeadFormScreen(
                             isEditing = id != null,
-                            sections = leadFormSections(state.agents, isEditing = id != null),
+                            sections =
+                                leadFormSections(
+                                    state.agents,
+                                    isEditing = id != null,
+                                    hideAgentSelection = isAgent,
+                                ),
                             values = values,
                             onValueChange = { k, v ->
                                 values[k] = v

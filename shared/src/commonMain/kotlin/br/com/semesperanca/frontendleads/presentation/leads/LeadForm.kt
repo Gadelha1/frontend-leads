@@ -23,6 +23,7 @@ private enum class LeadTemperature(val value: String, val label: String) {
 fun leadFormSections(
     agents: List<RealEstateAgentDto> = emptyList(),
     isEditing: Boolean = false,
+    hideAgentSelection: Boolean = false,
 ): List<FormSection> {
     val sections =
         mutableListOf(
@@ -63,7 +64,7 @@ fun leadFormSections(
             ),
         )
 
-    if (!isEditing) {
+    if (!isEditing && !hideAgentSelection) {
         sections +=
             FormSection(
                 title = "Vinculação",
@@ -91,7 +92,10 @@ fun leadFormSections(
     return sections
 }
 
-fun leadFormDefaults(lead: LeadUi? = null): Map<String, String> {
+fun leadFormDefaults(
+    lead: LeadUi? = null,
+    currentAgentId: String? = null,
+): Map<String, String> {
     val defaults =
         mapOf(
             "name" to "",
@@ -101,7 +105,7 @@ fun leadFormDefaults(lead: LeadUi? = null): Map<String, String> {
             "temperature" to "",
             "leadOrigin" to "",
             "message" to "",
-            "realEstateAgentId" to "",
+            "realEstateAgentId" to currentAgentId.orEmpty(),
         )
     if (lead == null) return defaults
 
