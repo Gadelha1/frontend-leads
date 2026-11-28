@@ -37,20 +37,20 @@ fun DynamicForm(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
         ) {
-            ReusableForm(
-                sections = sections,
-                values = values,
-                onValueChange = onValueChange,
-            )
-
             errorMessage?.let {
                 Text(
                     text = it,
                     color = AppColors.Red500,
                     fontSize = 13.sp,
-                    modifier = Modifier.padding(top = 12.dp),
+                    modifier = Modifier.padding(bottom = 12.dp),
                 )
             }
+
+            ReusableForm(
+                sections = sections,
+                values = values,
+                onValueChange = onValueChange,
+            )
         }
 
         Spacer(modifier = Modifier.height(20.dp))

@@ -26,7 +26,7 @@ sealed interface AppNavKey : NavKey {
     data object Users : AppNavKey
 
     @Serializable
-    data object LeadForm : AppNavKey
+    data class LeadForm(val id: String? = null, val values: Map<String, String> = emptyMap()) : AppNavKey
 
     @Serializable
     data class LeadDetail(val lead: LeadUi) : AppNavKey

@@ -260,6 +260,22 @@ class LeadsViewModel(
         }
     }
 
+    fun deleteLead(id: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null) }
+            when (val result = repo.delete(id)) {
+                is ApiResult.Success -> fetchLeadsAction()
+                is ApiResult.Error -> _uiState.update {
+                    it.copy(isLoading = false, error = result.message)
+                }
+            }
+        }
+    }
+
+    fun clearError() {
+        _uiState.update { it.copy(error = null) }
+    }
+
     private suspend fun fetchRemoteLeads(query: String): ApiResult<FetchedLeads> =
         when (val result = repo.searchLeads(LeadFilters(page = 0, size = BACKEND_PAGE_SIZE, search = query))) {
             is ApiResult.Success -> ApiResult.Success(

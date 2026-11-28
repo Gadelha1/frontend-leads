@@ -30,6 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,11 +62,11 @@ import br.com.semesperanca.frontendleads.presentation.ui.Formatters
 import br.com.semesperanca.frontendleads.presentation.ui.LeadSkeletonList
 import br.com.semesperanca.frontendleads.presentation.ui.Pill
 import br.com.semesperanca.frontendleads.presentation.ui.SearchField
-import br.com.semesperanca.frontendleads.presentation.ui.SubHeader
-import br.com.semesperanca.frontendleads.presentation.ui.form.DynamicForm
 import br.com.semesperanca.frontendleads.resources.Res
 import br.com.semesperanca.frontendleads.resources.archive
 import br.com.semesperanca.frontendleads.resources.calendar_month
+import br.com.semesperanca.frontendleads.resources.delete
+import br.com.semesperanca.frontendleads.resources.edit
 import br.com.semesperanca.frontendleads.resources.history
 import br.com.semesperanca.frontendleads.resources.inbox
 import br.com.semesperanca.frontendleads.resources.list
@@ -89,6 +90,7 @@ private val FILTERS = LeadFilter.entries
 @Composable
 fun LeadsListScreen(
     onLeadClick: (LeadUi) -> Unit = {},
+    onEdit: (LeadUi) -> Unit = {},
     onCreate: () -> Unit = {},
     viewModel: LeadsViewModel = koinViewModel(),
 ) {
@@ -125,6 +127,17 @@ fun LeadsListScreen(
             )
         }
 
+        state.error?.let { errorMessage ->
+            if (state.displayLeads.isNotEmpty()) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Text(text = errorMessage, color = AppColors.Red500, fontSize = 13.sp)
+                    TextButton(onClick = viewModel::clearError) {
+                        Text(text = "Fechar", color = AppColors.Emerald600, fontSize = 13.sp)
+                    }
+                }
+            }
+        }
+
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when {
                 state.isLoading && state.displayLeads.isEmpty() -> {
@@ -159,6 +172,8 @@ fun LeadsListScreen(
                                 selectedLead = lead
                                 actionSheetOpen = true
                             },
+                            onEditLead = onEdit,
+                            onDeleteLead = viewModel::deleteLead,
                             onLoadMore = viewModel::loadMore,
                         )
                     }
@@ -235,6 +250,8 @@ private fun LeadList(
     onNewDismissed: (String) -> Unit,
     onLeadPress: (LeadUi) -> Unit,
     onLeadLongPress: (LeadUi) -> Unit,
+    onEditLead: (LeadUi) -> Unit,
+    onDeleteLead: (String) -> Unit,
     onLoadMore: () -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -271,6 +288,8 @@ private fun LeadList(
                 onNewDismissed = onNewDismissed,
                 onPress = { onLeadPress(lead) },
                 onLongPress = { onLeadLongPress(lead) },
+                onEdit = { onEditLead(lead) },
+                onDelete = { onDeleteLead(lead.id) },
             )
         }
         if (isLoadingMore) {
@@ -300,6 +319,8 @@ private fun LeadCard(
     onNewDismissed: (String) -> Unit,
     onPress: () -> Unit,
     onLongPress: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -405,8 +426,28 @@ private fun LeadCard(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        Row {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
             Pill(text = lead.nature, backgroundColor = Formatters.natureColor(lead.nature))
+            Row {
+                IconButton(onClick = onEdit) {
+                    Icon(
+                        painter = painterResource(Res.drawable.edit),
+                        contentDescription = "Editar lead",
+                        tint = AppColors.Emerald600,
+                    )
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        painter = painterResource(Res.drawable.delete),
+                        contentDescription = "Excluir lead",
+                        tint = AppColors.Red400,
+                    )
+                }
+            }
         }
     }
 }
@@ -581,31 +622,6 @@ private fun ActionSheetItem(
             text = label,
             color = AppColors.Gray900,
             fontSize = 15.sp,
-        )
-    }
-}
-
-@Composable
-fun LeadFormScreen(
-    values: Map<String, String>,
-    onValueChange: (String, String) -> Unit,
-    onSubmit: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AppColors.Gray50),
-    ) {
-        SubHeader(title = "Novo Lead", onBack = onDismiss)
-        DynamicForm(
-            sections = leadFormSections,
-            values = values,
-            onValueChange = onValueChange,
-            onSubmit = onSubmit,
-            onClear = { leadFormFields.forEach { onValueChange(it.key, "") } },
-            modifier = Modifier.weight(1f),
-            submitLabel = "Gravar",
         )
     }
 }
