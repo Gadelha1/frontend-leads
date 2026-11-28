@@ -20,6 +20,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -67,6 +68,15 @@ fun BranchOfficesScreen(
                 },
                 placeholder = "Buscar por nome...",
             )
+
+            state.error?.let { error ->
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Text(text = error, color = AppColors.Red500, fontSize = 13.sp)
+                    TextButton(onClick = viewModel::clearMessages) {
+                        Text(text = "Fechar", color = AppColors.Emerald600, fontSize = 13.sp)
+                    }
+                }
+            }
 
             if (state.isLoading) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
