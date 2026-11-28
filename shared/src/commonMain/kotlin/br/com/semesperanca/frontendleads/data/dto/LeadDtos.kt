@@ -29,7 +29,7 @@ data class LeadDto(
 
 @Serializable
 data class CreateLeadRequestDto(
-    val realEstateAgencyId: String,
+    val realEstateAgencyId: String? = null,
     val name: String,
     val realEstateAgentId: String? = null,
     val portalId: String? = null,

@@ -1,7 +1,7 @@
 package br.com.semesperanca.frontendleads.presentation.leads
 
 import br.com.semesperanca.frontendleads.data.dto.CreateLeadRequestDto
-import br.com.semesperanca.frontendleads.data.dto.RealEstateAgencyDto
+import br.com.semesperanca.frontendleads.data.dto.RealEstateAgentDto
 import br.com.semesperanca.frontendleads.data.dto.UpdateLeadRequestDto
 import br.com.semesperanca.frontendleads.presentation.ui.form.FormField
 import br.com.semesperanca.frontendleads.presentation.ui.form.FormFieldType
@@ -21,7 +21,7 @@ private enum class LeadTemperature(val value: String, val label: String) {
 }
 
 fun leadFormSections(
-    agencies: List<RealEstateAgencyDto> = emptyList(),
+    agents: List<RealEstateAgentDto> = emptyList(),
     isEditing: Boolean = false,
 ): List<FormSection> {
     val sections =
@@ -69,15 +69,19 @@ fun leadFormSections(
                 title = "Vinculação",
                 fields = listOf(
                     FormField(
-                        key = "realEstateAgencyId",
-                        label = "Imobiliária",
+                        key = "realEstateAgentId",
+                        label = "Corretor",
                         type = FormFieldType.DROPDOWN,
                         required = true,
                         options =
-                            agencies.mapNotNull { agency ->
-                                val id = agency.id?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                                val name = agency.name?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                                FormOption(value = id, label = name)
+                            agents.mapNotNull { agent ->
+                                val id = agent.id?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                                val name = agent.name?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                                val creci = agent.creci?.takeIf { it.isNotBlank() }
+                                FormOption(
+                                    value = id,
+                                    label = if (creci == null) name else "$name — CRECI $creci",
+                                )
                             },
                     ),
                 ),
@@ -97,7 +101,7 @@ fun leadFormDefaults(lead: LeadUi? = null): Map<String, String> {
             "temperature" to "",
             "leadOrigin" to "",
             "message" to "",
-            "realEstateAgencyId" to "",
+            "realEstateAgentId" to "",
         )
     if (lead == null) return defaults
 
@@ -116,6 +120,7 @@ fun leadFormDefaults(lead: LeadUi? = null): Map<String, String> {
             "temperature" to lead.temperature,
             "leadOrigin" to lead.leadOrigin,
             "message" to lead.message,
+            "realEstateAgentId" to lead.realEstateAgentId,
         )
 }
 
@@ -127,7 +132,7 @@ private data class LeadFormValues(
     val temperature: String?,
     val transactionType: String?,
     val leadOrigin: String?,
-    val realEstateAgencyId: String,
+    val realEstateAgentId: String?,
 )
 
 private fun readLeadFormValues(
@@ -148,14 +153,14 @@ private fun readLeadFormValues(
         temperature = text("temperature"),
         transactionType = text("transactionType"),
         leadOrigin = text("leadOrigin"),
-        realEstateAgencyId = text("realEstateAgencyId") ?: "",
+        realEstateAgentId = text("realEstateAgentId"),
     )
 }
 
 fun toCreateLeadRequest(values: Map<String, String>): CreateLeadRequestDto {
     val form = readLeadFormValues(values)
     return CreateLeadRequestDto(
-        realEstateAgencyId = form.realEstateAgencyId,
+        realEstateAgentId = form.realEstateAgentId,
         name = form.name,
         email = form.email,
         phoneNumber = form.phoneNumber,
@@ -177,5 +182,6 @@ fun toUpdateLeadRequest(values: Map<String, String>): UpdateLeadRequestDto {
         transactionType = form.transactionType,
         source = null,
         status = null,
+        realEstateAgentId = form.realEstateAgentId,
     )
 }

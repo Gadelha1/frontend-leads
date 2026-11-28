@@ -117,7 +117,7 @@ fun AppNavigation() {
                         }
                         LeadFormScreen(
                             isEditing = id != null,
-                            sections = leadFormSections(state.agencies, isEditing = id != null),
+                            sections = leadFormSections(state.agents, isEditing = id != null),
                             values = values,
                             onValueChange = { k, v ->
                                 values[k] = v

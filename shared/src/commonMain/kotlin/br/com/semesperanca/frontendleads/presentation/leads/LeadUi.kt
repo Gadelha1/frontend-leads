@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class LeadUi(
     val id: String,
+    val realEstateAgentId: String = "",
     val name: String,
     val email: String,
     val phone: String,
@@ -46,6 +47,7 @@ fun LeadDto.toLeadUi(): LeadUi {
     }
     return LeadUi(
         id = id ?: "",
+        realEstateAgentId = realEstateAgentId.orEmpty(),
         name = name.orEmpty(),
         email = email.orEmpty(),
         phone = if (digits.isNotEmpty()) formatPhone(digits) else "",

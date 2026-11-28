@@ -3,10 +3,10 @@ package br.com.semesperanca.frontendleads.presentation.leads
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.semesperanca.frontendleads.data.dto.CreateLeadRequestDto
-import br.com.semesperanca.frontendleads.data.dto.RealEstateAgencyDto
+import br.com.semesperanca.frontendleads.data.dto.RealEstateAgentDto
 import br.com.semesperanca.frontendleads.data.dto.UpdateLeadRequestDto
 import br.com.semesperanca.frontendleads.data.remote.ApiResult
-import br.com.semesperanca.frontendleads.data.remote.RealEstateAgencyApi
+import br.com.semesperanca.frontendleads.data.remote.UserApi
 import br.com.semesperanca.frontendleads.domain.repository.LeadRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,27 +15,27 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class LeadFormUiState(
-    val agencies: List<RealEstateAgencyDto> = emptyList(),
+    val agents: List<RealEstateAgentDto> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
 )
 
 class LeadFormViewModel(
     private val repository: LeadRepository,
-    private val agencyApi: RealEstateAgencyApi,
+    private val userApi: UserApi,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LeadFormUiState())
     val uiState: StateFlow<LeadFormUiState> = _uiState.asStateFlow()
 
     init {
-        loadAgencies()
+        loadAgents()
     }
 
-    private fun loadAgencies() {
+    private fun loadAgents() {
         viewModelScope.launch {
-            when (val result = agencyApi.findAll()) {
-                is ApiResult.Success -> _uiState.update { it.copy(agencies = result.data) }
+            when (val result = userApi.listAgents()) {
+                is ApiResult.Success -> _uiState.update { it.copy(agents = result.data.content) }
                 is ApiResult.Error -> _uiState.update { it.copy(error = result.message) }
             }
         }
@@ -45,7 +45,7 @@ class LeadFormViewModel(
         request: CreateLeadRequestDto,
         onSuccess: () -> Unit,
     ) {
-        val validationError = validate(request.name, request.realEstateAgencyId)
+        val validationError = validate(request.name, request.realEstateAgentId)
         if (validationError != null) {
             _uiState.update { it.copy(error = validationError) }
             return
@@ -69,7 +69,7 @@ class LeadFormViewModel(
         request: UpdateLeadRequestDto,
         onSuccess: () -> Unit,
     ) {
-        val validationError = validate(request.name ?: "", agencyId = null)
+        val validationError = validate(request.name ?: "", agentId = null)
         if (validationError != null) {
             _uiState.update { it.copy(error = validationError) }
             return
@@ -90,11 +90,11 @@ class LeadFormViewModel(
 
     private fun validate(
         name: String,
-        agencyId: String?,
+        agentId: String?,
     ): String? =
         when {
             name.isBlank() -> "Informe o nome do lead."
-            agencyId != null && agencyId.isBlank() -> "Selecione uma imobiliária antes de gravar."
+            agentId != null && agentId.isBlank() -> "Selecione um corretor antes de gravar."
             else -> null
         }
 
