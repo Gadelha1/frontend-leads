@@ -1,0 +1,42 @@
+package br.com.semesperanca.frontendleads.data.remote
+
+import br.com.semesperanca.frontendleads.data.dto.BindPropertySensorRequestDto
+import br.com.semesperanca.frontendleads.data.dto.PropertySensorDto
+import br.com.semesperanca.frontendleads.data.dto.SensorMetricDto
+import br.com.semesperanca.frontendleads.data.dto.SensorPropertyMetricDetailDto
+import br.com.semesperanca.frontendleads.data.dto.SensorPropertyMetricDto
+import io.ktor.client.request.parameter
+
+class SensorApi(private val client: ApiClient) {
+
+    suspend fun listBindings(): ApiResult<List<PropertySensorDto>> =
+        client.get("/property-sensors")
+
+    suspend fun listReadings(): ApiResult<List<SensorMetricDto>> =
+        client.get("/sensors")
+
+    suspend fun listMetrics(propertyId: String? = null): ApiResult<List<SensorPropertyMetricDto>> =
+        client.get("/sensor-property-metrics") {
+            propertyId?.let { parameter("propertyId", it) }
+        }
+
+    suspend fun metricsDetail(
+        propertyId: String,
+        hours: Int = 24,
+    ): ApiResult<SensorPropertyMetricDetailDto> =
+        client.get("/sensor-property-metrics/$propertyId") {
+            parameter("hours", hours)
+        }
+
+    suspend fun bind(
+        propertyId: String,
+        deviceId: String,
+    ): ApiResult<PropertySensorDto> =
+        client.post(
+            "/property-sensors",
+            BindPropertySensorRequestDto(propertyId = propertyId, deviceId = deviceId),
+        )
+
+    suspend fun unbind(propertyId: String): ApiResult<Unit> =
+        client.delete("/sensor-property-metrics/$propertyId")
+}
