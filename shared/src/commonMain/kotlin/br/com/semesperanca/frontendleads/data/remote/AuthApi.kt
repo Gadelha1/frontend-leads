@@ -7,5 +7,5 @@ class AuthApi(
     private val client: ApiClient,
 ) {
     suspend fun login(email: String, password: String): ApiResult<LoginResponse> =
-        client.post("/auth/login", LoginRequest(email = email, password = password))
+        client.post("/login", LoginRequest(email = email, password = password))
 }
