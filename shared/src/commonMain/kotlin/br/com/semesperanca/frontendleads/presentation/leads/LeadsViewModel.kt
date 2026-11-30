@@ -35,9 +35,15 @@ data class LeadsUiState(
     val hasNewLeads: Boolean = false,
     val newLeadsCount: Int = 0,
     val hasMore: Boolean = false,
+    val dismissedNewIds: Set<String> = emptySet(),
+    val isActionSheetOpen: Boolean = false,
+    val actionSheetLeadId: String? = null,
 ) {
     val displayLeads: List<LeadUi>
         get() = if (leads.isNotEmpty() || !isLoading) leads else cacheLeads
+
+    val actionSheetLead: LeadUi?
+        get() = displayLeads.firstOrNull { it.id == actionSheetLeadId }
 }
 
 class LeadsViewModel(
@@ -116,7 +122,13 @@ class LeadsViewModel(
     }
 
     fun onSearchChange(value: String) {
-        _uiState.update { it.copy(searchQuery = value) }
+        _uiState.update {
+            it.copy(
+                searchQuery = value,
+                isActionSheetOpen = false,
+                actionSheetLeadId = null,
+            )
+        }
         page = 1
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
@@ -134,6 +146,8 @@ class LeadsViewModel(
                 cacheLeads = emptyList(),
                 isLoading = true,
                 isRefreshing = false,
+                isActionSheetOpen = false,
+                actionSheetLeadId = null,
             )
         }
         page = 1
@@ -213,7 +227,14 @@ class LeadsViewModel(
         val keeps = state.activeFilter == LeadFilter.FAVORITOS && !newFav
         val updatedLeads = if (keeps) state.leads.filter { it.id != id } else state.leads.map { if (it.id == id) it.copy(isFavorite = newFav) else it }
         val updatedCache = if (keeps) state.cacheLeads.filter { it.id != id } else state.cacheLeads.map { if (it.id == id) it.copy(isFavorite = newFav) else it }
-        _uiState.update { it.copy(leads = updatedLeads, cacheLeads = updatedCache) }
+        _uiState.update {
+            it.copy(
+                leads = updatedLeads,
+                cacheLeads = updatedCache,
+                isActionSheetOpen = false,
+                actionSheetLeadId = null,
+            )
+        }
     }
 
     fun archiveLead(id: String) {
@@ -226,6 +247,8 @@ class LeadsViewModel(
             it.copy(
                 leads = it.leads.filter { l -> l.id != id },
                 cacheLeads = it.cacheLeads.filter { l -> l.id != id },
+                isActionSheetOpen = false,
+                actionSheetLeadId = null,
             )
         }
     }
@@ -244,6 +267,8 @@ class LeadsViewModel(
             it.copy(
                 leads = if (keeps) updated.filterNot { it.id == id } else updated,
                 cacheLeads = if (keeps) updatedCache.filterNot { it.id == id } else updatedCache,
+                isActionSheetOpen = false,
+                actionSheetLeadId = null,
             )
         }
     }
@@ -258,6 +283,35 @@ class LeadsViewModel(
                 cacheLeads = it.cacheLeads.map { if (it.id == id) it.copy(isNew = false) else it },
             )
         }
+    }
+
+    fun dismissNew(id: String) {
+        if (id in _uiState.value.dismissedNewIds) return
+        _uiState.update { it.copy(dismissedNewIds = it.dismissedNewIds + id) }
+    }
+
+    fun openActionSheet(id: String) {
+        _uiState.update { it.copy(isActionSheetOpen = true, actionSheetLeadId = id) }
+    }
+
+    fun closeActionSheet() {
+        _uiState.update { it.copy(isActionSheetOpen = false, actionSheetLeadId = null) }
+    }
+
+    fun deleteLead(id: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null, isActionSheetOpen = false, actionSheetLeadId = null) }
+            when (val result = repo.delete(id)) {
+                is ApiResult.Success -> fetchLeadsAction()
+                is ApiResult.Error -> _uiState.update {
+                    it.copy(isLoading = false, error = result.message)
+                }
+            }
+        }
+    }
+
+    fun clearError() {
+        _uiState.update { it.copy(error = null) }
     }
 
     private suspend fun fetchRemoteLeads(query: String): ApiResult<FetchedLeads> =

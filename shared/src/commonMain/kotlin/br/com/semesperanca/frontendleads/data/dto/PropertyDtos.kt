@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 data class PropertyDto(
     val id: String,
     val realEstateAgencyId: String,
+    val branchOfficeId: String? = null,
     val title: String,
     val description: String? = null,
     val price: Double? = null,
@@ -53,5 +54,6 @@ data class UpdatePropertyRequestDto(
     val city: String? = null,
     val state: String? = null,
     val zipCode: String? = null,
+    val branchOfficeId: String,
     val status: String? = "available",
 )

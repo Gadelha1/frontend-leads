@@ -25,6 +25,7 @@ import br.com.semesperanca.frontendleads.presentation.agencies.RealEstateAgencyV
 import br.com.semesperanca.frontendleads.presentation.auth.LoginViewModel
 import br.com.semesperanca.frontendleads.presentation.branches.BranchOfficeViewModel
 import br.com.semesperanca.frontendleads.presentation.leads.LeadDetailViewModel
+import br.com.semesperanca.frontendleads.presentation.leads.LeadFormViewModel
 import br.com.semesperanca.frontendleads.presentation.leads.LeadsViewModel
 import br.com.semesperanca.frontendleads.presentation.properties.PropertiesViewModel
 import br.com.semesperanca.frontendleads.presentation.properties.PropertyFormViewModel
@@ -57,6 +58,7 @@ private val dataModule =
 private val presentationModule =
     module {
         viewModelOf(::LeadsViewModel)
+        viewModelOf(::LeadFormViewModel)
         viewModelOf(::LeadDetailViewModel)
         viewModelOf(::PropertiesViewModel)
         viewModelOf(::PropertyFormViewModel)
