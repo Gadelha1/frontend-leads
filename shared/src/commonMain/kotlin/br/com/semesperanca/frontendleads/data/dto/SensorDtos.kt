@@ -1,10 +1,7 @@
 package br.com.semesperanca.frontendleads.data.dto
 
-import kotlinx.datetime.Instant
-import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 
-/** Espelha `PropertySensorResponse` do backend, inclusive os ids. */
 @Serializable
 data class PropertySensorDto(
     val id: String? = null,
@@ -13,11 +10,10 @@ data class PropertySensorDto(
     val label: String? = null,
     val active: Boolean = true,
     val samplingIntervalSeconds: Int? = null,
-    val installedAt: LocalDateTime? = null,
-    val createdAt: Instant? = null,
+    val installedAt: String? = null,
+    val createdAt: String? = null,
 )
 
-/** Espelha `SensorMetricResponse` do backend. */
 @Serializable
 data class SensorMetricDto(
     val deviceId: String,
@@ -26,7 +22,7 @@ data class SensorMetricDto(
     val luminosity: Double,
     val batteryLevel: Int? = null,
     val isValid: Boolean = true,
-    val recordedAt: Instant? = null,
+    val recordedAt: String? = null,
 )
 
 @Serializable
@@ -41,7 +37,7 @@ data class SensorReadingDto(
     val temperature: Double? = null,
     val humidity: Double? = null,
     val luminosity: Double? = null,
-    val recordedAt: Instant? = null,
+    val recordedAt: String? = null,
 )
 
 @Serializable
@@ -52,12 +48,12 @@ data class SensorPropertyMetricDto(
     val temperature: Double? = null,
     val humidity: Double? = null,
     val luminosity: Double? = null,
-    val recordedAt: Instant? = null,
+    val recordedAt: String? = null,
 )
 
 @Serializable
 data class HourlySensorMetricDto(
-    val bucketStart: Instant? = null,
+    val bucketStart: String? = null,
     val sampleCount: Int = 0,
     val temperatureAvg: Double? = null,
     val temperatureMin: Double? = null,
