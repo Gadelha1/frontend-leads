@@ -13,6 +13,8 @@ class DefaultSensorRepository(private val sensorApi: SensorApi) : SensorReposito
 
     override suspend fun listReadings(): ApiResult<List<SensorMetricDto>> = sensorApi.listReadings()
 
+    override suspend fun reading(deviceId: String): ApiResult<SensorMetricDto> = sensorApi.reading(deviceId)
+
     override suspend fun listMetrics(propertyId: String?): ApiResult<List<SensorPropertyMetricDto>> =
         sensorApi.listMetrics(propertyId)
 

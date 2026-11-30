@@ -11,6 +11,8 @@ interface SensorRepository {
 
     suspend fun listReadings(): ApiResult<List<SensorMetricDto>>
 
+    suspend fun reading(deviceId: String): ApiResult<SensorMetricDto>
+
     suspend fun listMetrics(propertyId: String? = null): ApiResult<List<SensorPropertyMetricDto>>
 
     suspend fun metricsDetail(

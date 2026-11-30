@@ -15,6 +15,10 @@ class SensorApi(private val client: ApiClient) {
     suspend fun listReadings(): ApiResult<List<SensorMetricDto>> =
         client.get("/sensors")
 
+    /** Última leitura registrada por um dispositivo específico. */
+    suspend fun reading(deviceId: String): ApiResult<SensorMetricDto> =
+        client.get("/sensors/$deviceId")
+
     suspend fun listMetrics(propertyId: String? = null): ApiResult<List<SensorPropertyMetricDto>> =
         client.get("/sensor-property-metrics") {
             propertyId?.let { parameter("propertyId", it) }
