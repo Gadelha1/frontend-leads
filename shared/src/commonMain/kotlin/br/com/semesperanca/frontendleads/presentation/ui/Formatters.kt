@@ -2,6 +2,7 @@ package br.com.semesperanca.frontendleads.presentation.ui
 
 import androidx.compose.ui.graphics.Color
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.math.roundToLong
 
 object Formatters {
@@ -54,6 +55,34 @@ object Formatters {
             iso
         }
     }
+
+    /** Exibe uma métrica com vírgula decimal e unidade, ex.: "23,7 °C". */
+    fun formatMetric(
+        value: Double?,
+        unit: String,
+        decimals: Int = 1,
+    ): String {
+        if (value == null || value.isNaN() || value.isInfinite()) return "—"
+
+        val scale = 10.0.pow(decimals).roundToLong()
+        val scaled = (value * scale).roundToLong()
+        val negative = scaled < 0
+        val absScaled = abs(scaled)
+        val integer = absScaled / scale
+        val fractionPart =
+            if (decimals == 0) {
+                ""
+            } else {
+                val digits = (absScaled % scale).toString().padStart(decimals, '0').trimEnd('0')
+                if (digits.isEmpty()) "" else ",$digits"
+            }
+        val sign = if (negative) "-" else ""
+        return "$sign$integer$fractionPart $unit".trimEnd()
+    }
+
+    /** Horário legível de uma leitura ISO (sem depender de kotlinx-datetime). */
+    fun formatRecordedAt(iso: String?): String =
+        if (iso.isNullOrBlank()) "—" else formatActivityDate(iso)
 
     /** Parseia [iso] (prefixo "yyyy-MM-dd") para millis UTC do dia civil. */
     fun dateToMillis(iso: String?): Long? {
