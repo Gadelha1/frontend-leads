@@ -135,13 +135,30 @@ private fun LatestReadingCard(
                 .background(AppColors.White)
                 .padding(12.dp),
     ) {
-        Text(
-            text = "Última leitura",
-            color = AppColors.Gray900,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Última leitura",
+                color = AppColors.Gray900,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            TextButton(
+                onClick = onRetry,
+                enabled = !state.isLoadingReading,
+            ) {
+                Text(
+                    text = if (state.isLoadingReading) "Atualizando..." else "Atualizar",
+                    color = if (state.isLoadingReading) AppColors.Gray400 else AppColors.Emerald600,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(4.dp))
 
         val reading = state.reading
         when {
