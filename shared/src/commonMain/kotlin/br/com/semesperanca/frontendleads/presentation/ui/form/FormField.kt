@@ -3,6 +3,7 @@ package br.com.semesperanca.frontendleads.presentation.ui.form
 enum class FormFieldType {
     TEXT,
     MULTILINE,
+    PASSWORD,
     INTEGER,
     DECIMAL,
     CURRENCY,

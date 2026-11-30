@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,12 +27,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.com.semesperanca.frontendleads.presentation.ui.AppColors
 import br.com.semesperanca.frontendleads.presentation.ui.RoundedTextField
 import br.com.semesperanca.frontendleads.resources.Res
 import br.com.semesperanca.frontendleads.resources.arrow_drop_down
+import br.com.semesperanca.frontendleads.resources.visibility
+import br.com.semesperanca.frontendleads.resources.visibility_off
 import org.jetbrains.compose.resources.painterResource
 
 private const val GRID_COLUMNS = 12
@@ -101,6 +106,7 @@ private fun FormFieldItem(
 ) {
     val hint = field.placeholder.ifBlank { field.label }
     val placeholder = if (field.required) "$hint *" else hint
+    var passwordVisible by remember { mutableStateOf(false) }
 
     when (field.type) {
         FormFieldType.DROPDOWN -> DropdownField(
@@ -108,6 +114,28 @@ private fun FormFieldItem(
             placeholder = placeholder,
             options = field.options,
             onSelect = { onValueChange(field.key, it) },
+        )
+
+        FormFieldType.PASSWORD -> RoundedTextField(
+            value = value,
+            onValueChange = { input ->
+                val limited = field.maxLength?.let { input.take(it) } ?: input
+                onValueChange(field.key, limited)
+            },
+            placeholder = placeholder,
+            keyboardType = KeyboardType.Password,
+            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            trailing = {
+                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                    Icon(
+                        painter = painterResource(
+                            if (passwordVisible) Res.drawable.visibility_off else Res.drawable.visibility,
+                        ),
+                        contentDescription = if (passwordVisible) "Ocultar senha" else "Mostrar senha",
+                        tint = AppColors.Gray500,
+                    )
+                }
+            },
         )
 
         else -> RoundedTextField(
