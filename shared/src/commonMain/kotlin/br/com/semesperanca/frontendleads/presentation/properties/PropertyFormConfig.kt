@@ -28,7 +28,6 @@ enum class PropertyType(val label: String) {
 
 fun propertyFormSections(
     branchOffices: List<BranchOfficeDto> = emptyList(),
-    isEditing: Boolean = false,
 ): List<FormSection> {
     val sections =
         mutableListOf(
@@ -90,26 +89,24 @@ fun propertyFormSections(
             ),
         )
 
-    if (!isEditing) {
-        sections +=
-            FormSection(
-                title = "Vinculação",
-                fields = listOf(
-                    FormField(
-                        key = "branchOfficeId",
-                        label = "Filial",
-                        type = FormFieldType.DROPDOWN,
-                        required = true,
-                        options =
-                            branchOffices.mapNotNull { office ->
-                                val id = office.id?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                                val name = office.name?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                                FormOption(value = id, label = name)
-                            },
-                    ),
+    sections +=
+        FormSection(
+            title = "Vinculação",
+            fields = listOf(
+                FormField(
+                    key = "branchOfficeId",
+                    label = "Filial",
+                    type = FormFieldType.DROPDOWN,
+                    required = true,
+                    options =
+                        branchOffices.mapNotNull { office ->
+                            val id = office.id?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                            val name = office.name?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                            FormOption(value = id, label = name)
+                        },
                 ),
-            )
-    }
+            ),
+        )
 
     return sections
 }
@@ -130,6 +127,7 @@ fun propertyFormDefaults(property: PropertyDto? = null): Map<String, String> {
         "city" to property.city.orEmpty(),
         "state" to property.state.orEmpty(),
         "zipCode" to property.zipCode.orEmpty(),
+        "branchOfficeId" to property.branchOfficeId.orEmpty(),
         "status" to (property.status ?: PropertyStatus.AVAILABLE.value),
     )
 }
@@ -202,6 +200,7 @@ fun toUpdatePropertyRequest(values: Map<String, String>): UpdatePropertyRequestD
         city = form.city,
         state = form.state,
         zipCode = form.zipCode,
+        branchOfficeId = form.branchOfficeId,
         status = form.status,
     )
 }

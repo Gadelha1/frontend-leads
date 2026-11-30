@@ -62,7 +62,7 @@ class PropertyFormViewModel(
     }
 
     fun update(id: String, request: UpdatePropertyRequestDto, onSuccess: () -> Unit) {
-        val validationError = validate(request.title, branchOfficeId = null)
+        val validationError = validate(request.title, request.branchOfficeId)
         if (validationError != null) {
             _uiState.update { it.copy(error = validationError) }
             return
