@@ -1,7 +1,9 @@
 package br.com.semesperanca.frontendleads.data.remote
 
+import br.com.semesperanca.frontendleads.data.dto.CreateLeadRequestDto
 import br.com.semesperanca.frontendleads.data.dto.LeadDto
 import br.com.semesperanca.frontendleads.data.dto.SpringPageDto
+import br.com.semesperanca.frontendleads.data.dto.UpdateLeadRequestDto
 import io.ktor.client.request.parameter
 
 data class LeadFilters(
@@ -35,4 +37,16 @@ class LeadApi(private val client: ApiClient) {
             is ApiResult.Success -> ApiResult.Success(result.data.totalElements)
             is ApiResult.Error -> result
         }
+
+    suspend fun findById(id: String): ApiResult<LeadDto> = client.get("/leads/$id")
+
+    suspend fun create(request: CreateLeadRequestDto): ApiResult<LeadDto> =
+        client.post("/leads", request)
+
+    suspend fun update(
+        id: String,
+        request: UpdateLeadRequestDto,
+    ): ApiResult<LeadDto> = client.put("/leads/$id", request)
+
+    suspend fun delete(id: String): ApiResult<Unit> = client.delete("/leads/$id")
 }

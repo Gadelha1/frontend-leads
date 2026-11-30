@@ -12,6 +12,7 @@ import br.com.semesperanca.frontendleads.data.dto.BranchOfficeDto
 import br.com.semesperanca.frontendleads.data.dto.PropertyDto
 import br.com.semesperanca.frontendleads.data.dto.RealEstateAgencyDto
 import br.com.semesperanca.frontendleads.data.dto.TeamDto
+import br.com.semesperanca.frontendleads.data.storage.SessionStorage
 import br.com.semesperanca.frontendleads.presentation.activities.ActivityFormScreen
 import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesScreen
 import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesViewModel
@@ -35,9 +36,13 @@ import br.com.semesperanca.frontendleads.presentation.branches.toUpdateBranchOff
 import br.com.semesperanca.frontendleads.presentation.home.MainTabsScreen
 import br.com.semesperanca.frontendleads.presentation.leads.LeadDetailScreen
 import br.com.semesperanca.frontendleads.presentation.leads.LeadFormScreen
+import br.com.semesperanca.frontendleads.presentation.leads.LeadFormViewModel
 import br.com.semesperanca.frontendleads.presentation.leads.LeadsListScreen
 import br.com.semesperanca.frontendleads.presentation.leads.LeadsViewModel
 import br.com.semesperanca.frontendleads.presentation.leads.leadFormDefaults
+import br.com.semesperanca.frontendleads.presentation.leads.leadFormSections
+import br.com.semesperanca.frontendleads.presentation.leads.toCreateLeadRequest
+import br.com.semesperanca.frontendleads.presentation.leads.toUpdateLeadRequest
 import br.com.semesperanca.frontendleads.presentation.navigation.AppNavKey
 import br.com.semesperanca.frontendleads.presentation.navigation.Navigator
 import br.com.semesperanca.frontendleads.presentation.navigation.rememberAppNavigationState
@@ -59,12 +64,17 @@ import br.com.semesperanca.frontendleads.presentation.teams.toUpdateTeamRequest
 import br.com.semesperanca.frontendleads.presentation.users.UserFormSheet
 import br.com.semesperanca.frontendleads.presentation.users.UsersScreen
 import br.com.semesperanca.frontendleads.presentation.users.UsersViewModel
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AppNavigation() {
     val loginViewModel: LoginViewModel = koinViewModel()
     val authState by loginViewModel.uiState.collectAsState()
+    val session: SessionStorage = koinInject()
+    val currentUser = session.currentUser()
+    val isAgent = currentUser?.role == "REAL_ESTATE_AGENT"
+    val ownAgentId = currentUser?.id?.takeIf { isAgent }
 
     if (!authState.isAuthenticated) {
         LoginScreen(viewModel = loginViewModel)
@@ -87,20 +97,59 @@ fun AppNavigation() {
                     entry<AppNavKey.Leads> {
                         LeadsListScreen(
                             onLeadClick = { navigator.navigate(AppNavKey.LeadDetail(it)) },
-                            onCreate = { navigator.navigate(AppNavKey.LeadForm) },
+                            onEdit = { lead ->
+                                navigator.navigate(
+                                    AppNavKey.LeadForm(id = lead.id, values = leadFormDefaults(lead)),
+                                )
+                            },
+                            onCreate = {
+                                navigator.navigate(
+                                    AppNavKey.LeadForm(values = leadFormDefaults(currentAgentId = ownAgentId)),
+                                )
+                            },
                         )
                     }
 
-                    entry<AppNavKey.LeadForm> {
+                    entry<AppNavKey.LeadForm> { key ->
+                        val viewModel: LeadFormViewModel = koinViewModel()
+                        val listViewModel: LeadsViewModel = koinViewModel()
+                        val state by viewModel.uiState.collectAsState()
                         val values =
-                            remember {
-                                mutableStateMapOf<String, String>().apply { putAll(leadFormDefaults()) }
+                            remember(key) {
+                                mutableStateMapOf<String, String>().apply { putAll(key.values) }
                             }
+                        val id = key.id
+                        val afterSave: () -> Unit = {
+                            listViewModel.fetchLeadsAction()
+                            navigator.goBack()
+                        }
                         LeadFormScreen(
+                            isEditing = id != null,
+                            sections =
+                                leadFormSections(
+                                    state.agents,
+                                    isEditing = id != null,
+                                    hideAgentSelection = isAgent,
+                                ),
                             values = values,
-                            onValueChange = { key, value -> values[key] = value },
-                            onSubmit = { navigator.goBack() },
-                            onDismiss = { navigator.goBack() },
+                            onValueChange = { k, v ->
+                                values[k] = v
+                                viewModel.clearError()
+                            },
+                            isLoading = state.isLoading,
+                            error = state.error,
+                            onSubmit = {
+                                if (id != null) {
+                                    viewModel.update(id, toUpdateLeadRequest(values), afterSave)
+                                } else {
+                                    viewModel.create(toCreateLeadRequest(values), afterSave)
+                                }
+                            },
+                            onClear = {
+                                values.clear()
+                                values.putAll(key.values)
+                            },
+                            onBack = { navigator.goBack() },
                         )
                     }
 
