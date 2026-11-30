@@ -23,6 +23,7 @@ import br.com.semesperanca.frontendleads.domain.repository.UserRepository
 import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesViewModel
 import br.com.semesperanca.frontendleads.presentation.agencies.RealEstateAgencyViewModel
 import br.com.semesperanca.frontendleads.presentation.auth.LoginViewModel
+import br.com.semesperanca.frontendleads.presentation.auth.RegisterViewModel
 import br.com.semesperanca.frontendleads.presentation.branches.BranchOfficeViewModel
 import br.com.semesperanca.frontendleads.presentation.leads.LeadDetailViewModel
 import br.com.semesperanca.frontendleads.presentation.leads.LeadFormViewModel
@@ -63,6 +64,7 @@ private val presentationModule =
         viewModelOf(::PropertiesViewModel)
         viewModelOf(::PropertyFormViewModel)
         viewModelOf(::LoginViewModel)
+        viewModelOf(::RegisterViewModel)
         viewModelOf(::UsersViewModel)
         viewModelOf(::TeamsViewModel)
         viewModelOf(::ActivitiesViewModel)

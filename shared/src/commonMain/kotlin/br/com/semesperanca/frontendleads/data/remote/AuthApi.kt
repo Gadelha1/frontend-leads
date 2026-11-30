@@ -2,10 +2,14 @@ package br.com.semesperanca.frontendleads.data.remote
 
 import br.com.semesperanca.frontendleads.data.dto.LoginRequest
 import br.com.semesperanca.frontendleads.data.dto.LoginResponse
+import br.com.semesperanca.frontendleads.data.dto.RegisterRequest
 
 class AuthApi(
     private val client: ApiClient,
 ) {
     suspend fun login(email: String, password: String): ApiResult<LoginResponse> =
         client.post("/auth/login", LoginRequest(email = email, password = password))
+
+    suspend fun register(request: RegisterRequest): ApiResult<LoginResponse> =
+        client.post("/auth/register", request)
 }

@@ -23,8 +23,12 @@ fun DynamicForm(
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
     submitLabel: String = "Gravar",
+    loadingLabel: String = "Gravando...",
     isLoading: Boolean = false,
     errorMessage: String? = null,
+    showClear: Boolean = true,
+    secondaryLabel: String? = null,
+    onSecondary: () -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -59,7 +63,11 @@ fun DynamicForm(
             onSave = onSubmit,
             onClear = onClear,
             saveLabel = submitLabel,
+            loadingLabel = loadingLabel,
             isLoading = isLoading,
+            showClear = showClear,
+            secondaryLabel = secondaryLabel,
+            onSecondary = onSecondary,
         )
     }
 }
