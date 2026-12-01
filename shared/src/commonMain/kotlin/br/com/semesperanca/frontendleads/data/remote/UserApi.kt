@@ -50,4 +50,13 @@ class UserApi(
 
     suspend fun updateBranchOwner(id: String, body: UpdateBranchOwnerRequest): ApiResult<BranchOwnerDto> =
         client.put("/branch-owners/$id", body)
+
+    suspend fun deleteAgent(id: String): ApiResult<Unit> =
+        client.delete("/real-estate-agents/$id")
+
+    suspend fun deleteManager(id: String): ApiResult<Unit> =
+        client.delete("/managers/$id")
+
+    suspend fun deleteBranchOwner(id: String): ApiResult<Unit> =
+        client.delete("/branch-owners/$id")
 }

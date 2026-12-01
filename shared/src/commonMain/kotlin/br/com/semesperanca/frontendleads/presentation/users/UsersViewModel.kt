@@ -10,6 +10,7 @@ import br.com.semesperanca.frontendleads.data.dto.RealEstateAgencyDto
 import br.com.semesperanca.frontendleads.data.remote.ApiResult
 import br.com.semesperanca.frontendleads.data.remote.BranchOfficeApi
 import br.com.semesperanca.frontendleads.data.remote.RealEstateAgencyApi
+import br.com.semesperanca.frontendleads.data.storage.SessionStorage
 import br.com.semesperanca.frontendleads.domain.repository.UserRepository
 import br.com.semesperanca.frontendleads.domain.repository.UserType
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +27,9 @@ data class UsersUiState(
     val isRefreshing: Boolean = false,
     val error: String? = null,
     val searchQuery: String = "",
+    val actionSheetUserId: String? = null,
+    val canEdit: Boolean = false,
+    val canDelete: Boolean = false,
 ) {
     val displayUsers: List<UserUi>
         get() {
@@ -34,18 +38,30 @@ data class UsersUiState(
                 q.isEmpty() || u.name.lowercase().contains(q) || u.email.lowercase().contains(q)
             }
         }
+
+    val actionSheetUser: UserUi?
+        get() = users.firstOrNull { it.id == actionSheetUserId }
 }
 
 class UsersViewModel(
     private val repository: UserRepository,
     private val branchOfficeApi: BranchOfficeApi,
     private val agencyApi: RealEstateAgencyApi,
+    private val session: SessionStorage,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(UsersUiState())
     val uiState: StateFlow<UsersUiState> = _uiState.asStateFlow()
 
     init {
+        val isFullAdmin = session.currentUser()?.role == "FULL_ADMIN"
+        val isAdmin = session.currentUser()?.role == "ADMIN"
+        _uiState.update {
+            it.copy(
+                canEdit = isFullAdmin || isAdmin,
+                canDelete = isFullAdmin,
+            )
+        }
         load(refresh = false)
     }
 
@@ -157,6 +173,28 @@ class UsersViewModel(
             when (result) {
                 is ApiResult.Success -> load(refresh = true)
                 is ApiResult.Error -> _uiState.update { it.copy(error = result.message) }
+            }
+        }
+    }
+
+    fun openActionSheet(id: String) {
+        _uiState.update { it.copy(actionSheetUserId = id) }
+    }
+
+    fun closeActionSheet() {
+        _uiState.update { it.copy(actionSheetUserId = null) }
+    }
+
+    fun deleteUser(id: String, type: UserType) {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(isLoading = true, error = null, actionSheetUserId = null)
+            }
+            when (val result = repository.deleteUser(id, type)) {
+                is ApiResult.Success -> load(refresh = true)
+                is ApiResult.Error -> _uiState.update {
+                    it.copy(isLoading = false, error = result.message)
+                }
             }
         }
     }

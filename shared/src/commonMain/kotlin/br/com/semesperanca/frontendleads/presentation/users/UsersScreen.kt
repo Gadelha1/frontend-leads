@@ -92,20 +92,42 @@ fun UsersScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(uiState.displayUsers) { user ->
-                            UserCard(user = user, onClick = { onEdit(user) })
+                            UserCard(
+                                user = user,
+                                onClick = { onEdit(user) },
+                                onMore = { viewModel.openActionSheet(user.id) },
+                            )
                         }
                     }
                 }
             }
 
-            AddButton(
-                onClick = onCreate,
-                size = 56,
-                contentDescription = "Novo usuário",
-                modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
-            )
+            if (uiState.canEdit) {
+                AddButton(
+                    onClick = onCreate,
+                    size = 56,
+                    contentDescription = "Novo usuário",
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
+                )
+            }
         }
     }
+
+    UserActionSheet(
+        isOpen = uiState.actionSheetUser != null,
+        onClose = viewModel::closeActionSheet,
+        user = uiState.actionSheetUser,
+        canEdit = uiState.canEdit,
+        canDelete = uiState.canDelete,
+        onEdit = { id ->
+            uiState.users.firstOrNull { it.id == id }?.let(onEdit)
+        },
+        onDelete = { id ->
+            uiState.users.firstOrNull { it.id == id }?.let { user ->
+                viewModel.deleteUser(id, user.role.toUserType())
+            }
+        },
+    )
 }
 
 @Composable
@@ -131,7 +153,7 @@ private fun UsersEmptyState() {
 }
 
 @Composable
-private fun UserCard(user: UserUi, onClick: () -> Unit) {
+private fun UserCard(user: UserUi, onClick: () -> Unit, onMore: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
@@ -160,6 +182,9 @@ private fun UserCard(user: UserUi, onClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(text = "Agência (ID): $it", color = AppColors.Gray600, fontSize = 13.sp)
             }
+        TextButton(onClick = onMore) {
+            Text(text = "Ações", color = AppColors.Gray600)
+        }
         }
     }
 }

@@ -182,4 +182,11 @@ class DefaultUserRepository(
             is ApiResult.Success -> ApiResult.Success(result.data.toSummary())
             is ApiResult.Error -> result
         }
+
+    override suspend fun deleteUser(id: String, type: UserType): ApiResult<Unit> =
+        when (type) {
+            UserType.AGENT -> api.deleteAgent(id)
+            UserType.MANAGER -> api.deleteManager(id)
+            UserType.BRANCH_OWNER -> api.deleteBranchOwner(id)
+        }
 }
