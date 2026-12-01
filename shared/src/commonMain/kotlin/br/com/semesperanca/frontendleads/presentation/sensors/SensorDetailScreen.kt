@@ -16,7 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -47,7 +47,10 @@ fun SensorDetailScreen(
             mutableStateMapOf<String, String>().apply { putAll(sensorAssociationDefaults(initialPropertyId)) }
         }
 
-    LaunchedEffect(deviceId) { viewModel.loadMetrics(deviceId) }
+    DisposableEffect(deviceId) {
+        viewModel.startAutoRefresh(deviceId)
+        onDispose { viewModel.stopAutoRefresh() }
+    }
 
     Column(modifier = Modifier.fillMaxSize().background(AppColors.Gray50)) {
         SubHeader(title = "Sensor $deviceId", onBack = onBack)
@@ -75,7 +78,7 @@ fun SensorDetailScreen(
 
         LatestReadingCard(
             state = state,
-            onRetry = { viewModel.loadMetrics(deviceId) },
+            onRefresh = { viewModel.refreshMetrics(deviceId) },
         )
 
         DynamicForm(
@@ -124,7 +127,7 @@ fun SensorDetailScreen(
 @Composable
 private fun LatestReadingCard(
     state: SensorDetailUiState,
-    onRetry: () -> Unit,
+    onRefresh: () -> Unit,
 ) {
     Column(
         modifier =
@@ -147,7 +150,7 @@ private fun LatestReadingCard(
                 fontWeight = FontWeight.SemiBold,
             )
             TextButton(
-                onClick = onRetry,
+                onClick = onRefresh,
                 enabled = !state.isLoadingReading,
             ) {
                 Text(
@@ -162,7 +165,7 @@ private fun LatestReadingCard(
 
         val reading = state.reading
         when {
-            state.isLoadingReading ->
+            reading == null && state.isLoadingReading ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(
                         color = AppColors.Emerald600,
@@ -173,9 +176,9 @@ private fun LatestReadingCard(
                     Text(text = "Carregando métricas...", color = AppColors.Gray500, fontSize = 13.sp)
                 }
 
-            state.metricsError != null -> {
+            reading == null && state.metricsError != null -> {
                 Text(text = state.metricsError, color = AppColors.Red500, fontSize = 13.sp)
-                TextButton(onClick = onRetry) {
+                TextButton(onClick = onRefresh) {
                     Text(text = "Tentar novamente", color = AppColors.Emerald600, fontSize = 13.sp)
                 }
             }
@@ -221,6 +224,10 @@ private fun LatestReadingCard(
                     color = AppColors.Gray400,
                     fontSize = 12.sp,
                 )
+                state.metricsError?.let { message ->
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(text = message, color = AppColors.Red500, fontSize = 11.sp)
+                }
             }
         }
     }

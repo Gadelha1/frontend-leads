@@ -7,11 +7,16 @@ import br.com.semesperanca.frontendleads.data.dto.SensorMetricDto
 import br.com.semesperanca.frontendleads.data.remote.ApiResult
 import br.com.semesperanca.frontendleads.domain.repository.PropertyRepository
 import br.com.semesperanca.frontendleads.domain.repository.SensorRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+
+private const val METRICS_REFRESH_INTERVAL_MS = 30_000L
 
 data class SensorDetailUiState(
     val properties: List<PropertyDto> = emptyList(),
@@ -38,6 +43,8 @@ class SensorDetailViewModel(
     private val _uiState = MutableStateFlow(SensorDetailUiState())
     val uiState: StateFlow<SensorDetailUiState> = _uiState.asStateFlow()
 
+    private var refreshJob: Job? = null
+
     init {
         loadProperties()
     }
@@ -63,23 +70,49 @@ class SensorDetailViewModel(
         val cleanDeviceId = deviceId.trim()
         if (cleanDeviceId.isBlank()) return
 
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoadingReading = true, metricsError = null) }
-            when (val result = sensorRepository.reading(cleanDeviceId)) {
-                is ApiResult.Success ->
-                    _uiState.update {
-                        it.copy(reading = result.data, isLoadingReading = false, metricsError = null)
-                    }
+        viewModelScope.launch { fetchMetrics(cleanDeviceId) }
+    }
 
-                is ApiResult.Error ->
-                    _uiState.update {
-                        it.copy(
-                            reading = null,
-                            isLoadingReading = false,
-                            metricsError = translateMetricError(result),
-                        )
-                    }
+    /** Atualiza a cada 30s enquanto a tela de detalhe estiver visível. */
+    fun startAutoRefresh(deviceId: String) {
+        val cleanDeviceId = deviceId.trim()
+        if (cleanDeviceId.isBlank()) return
+
+        refreshJob?.cancel()
+        refreshJob =
+            viewModelScope.launch {
+                while (isActive) {
+                    fetchMetrics(cleanDeviceId)
+                    delay(METRICS_REFRESH_INTERVAL_MS)
+                }
             }
+    }
+
+    fun stopAutoRefresh() {
+        refreshJob?.cancel()
+        refreshJob = null
+    }
+
+    /** Atualização manual: busca agora e reinicia a contagem dos 30s. */
+    fun refreshMetrics(deviceId: String) {
+        startAutoRefresh(deviceId)
+    }
+
+    private suspend fun fetchMetrics(deviceId: String) {
+        _uiState.update { it.copy(isLoadingReading = true, metricsError = null) }
+        when (val result = sensorRepository.reading(deviceId)) {
+            is ApiResult.Success ->
+                _uiState.update {
+                    it.copy(reading = result.data, isLoadingReading = false, metricsError = null)
+                }
+
+            is ApiResult.Error ->
+                _uiState.update {
+                    it.copy(
+                        isLoadingReading = false,
+                        metricsError = translateMetricError(result),
+                    )
+                }
         }
     }
 
