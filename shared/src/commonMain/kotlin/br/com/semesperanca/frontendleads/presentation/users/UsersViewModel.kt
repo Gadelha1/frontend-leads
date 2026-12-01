@@ -62,6 +62,7 @@ class UsersViewModel(
                         it.copy(
                             users = result.data.map { summary ->
                                 UserUi(
+                                    id = summary.id,
                                     name = summary.name,
                                     email = summary.email,
                                     role = when (summary.type) {

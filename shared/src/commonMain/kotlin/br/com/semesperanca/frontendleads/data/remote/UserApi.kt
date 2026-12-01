@@ -7,6 +7,9 @@ import br.com.semesperanca.frontendleads.data.dto.CreateManagerRequest
 import br.com.semesperanca.frontendleads.data.dto.ManagerDto
 import br.com.semesperanca.frontendleads.data.dto.RealEstateAgentDto
 import br.com.semesperanca.frontendleads.data.dto.SpringPageDto
+import br.com.semesperanca.frontendleads.data.dto.UpdateAgentRequest
+import br.com.semesperanca.frontendleads.data.dto.UpdateBranchOwnerRequest
+import br.com.semesperanca.frontendleads.data.dto.UpdateManagerRequest
 import io.ktor.client.request.parameter
 
 class UserApi(
@@ -38,4 +41,13 @@ class UserApi(
 
     suspend fun createBranchOwner(body: CreateBranchOwnerRequest): ApiResult<BranchOwnerDto> =
         client.post("/branch-owners", body)
+
+    suspend fun updateAgent(id: String, body: UpdateAgentRequest): ApiResult<RealEstateAgentDto> =
+        client.put("/real-estate-agents/$id", body)
+
+    suspend fun updateManager(id: String, body: UpdateManagerRequest): ApiResult<ManagerDto> =
+        client.put("/managers/$id", body)
+
+    suspend fun updateBranchOwner(id: String, body: UpdateBranchOwnerRequest): ApiResult<BranchOwnerDto> =
+        client.put("/branch-owners/$id", body)
 }

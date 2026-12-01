@@ -54,7 +54,10 @@ sealed interface AppNavKey : NavKey {
     ) : AppNavKey
 
     @Serializable
-    data object UserForm : AppNavKey
+    data class UserForm(
+        val id: String? = null,
+        val values: Map<String, String> = emptyMap(),
+    ) : AppNavKey
 }
 
 val topLevelKeys: List<AppNavKey> =

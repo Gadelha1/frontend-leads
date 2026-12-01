@@ -6,11 +6,52 @@ import br.com.semesperanca.frontendleads.data.dto.CreateBranchOwnerRequest
 import br.com.semesperanca.frontendleads.data.dto.CreateManagerRequest
 import br.com.semesperanca.frontendleads.data.dto.ManagerDto
 import br.com.semesperanca.frontendleads.data.dto.RealEstateAgentDto
+import br.com.semesperanca.frontendleads.data.dto.UpdateAgentRequest
+import br.com.semesperanca.frontendleads.data.dto.UpdateBranchOwnerRequest
+import br.com.semesperanca.frontendleads.data.dto.UpdateManagerRequest
 import br.com.semesperanca.frontendleads.data.remote.ApiResult
 import br.com.semesperanca.frontendleads.data.remote.UserApi
 import br.com.semesperanca.frontendleads.domain.repository.UserRepository
 import br.com.semesperanca.frontendleads.domain.repository.UserSummary
 import br.com.semesperanca.frontendleads.domain.repository.UserType
+
+private fun RealEstateAgentDto.toSummary() =
+    UserSummary(
+        id = id.orEmpty(),
+        name = name.orEmpty(),
+        email = email.orEmpty(),
+        role = role.orEmpty().ifBlank { "REAL_ESTATE_AGENT" },
+        type = UserType.AGENT,
+        creci = creci,
+        branchOfficeId = branchOfficeId,
+        active = active,
+        createdAt = createdAt,
+    )
+
+private fun ManagerDto.toSummary() =
+    UserSummary(
+        id = id.orEmpty(),
+        name = name.orEmpty(),
+        email = email.orEmpty(),
+        role = role.orEmpty().ifBlank { "MANAGER" },
+        type = UserType.MANAGER,
+        branchOfficeId = branchOfficeId,
+        active = active,
+        createdAt = createdAt,
+    )
+
+private fun BranchOwnerDto.toSummary() =
+    UserSummary(
+        id = id.orEmpty(),
+        name = name.orEmpty(),
+        email = email.orEmpty(),
+        role = role.orEmpty().ifBlank { "ADMIN" },
+        type = UserType.BRANCH_OWNER,
+        phone = phone,
+        realEstateAgencyId = realEstateAgencyId,
+        active = active,
+        createdAt = createdAt,
+    )
 
 class DefaultUserRepository(
     private val api: UserApi,
@@ -122,5 +163,23 @@ class DefaultUserRepository(
                 )
             )
             is ApiResult.Error -> r
+        }
+
+    override suspend fun updateAgent(id: String, body: UpdateAgentRequest): ApiResult<UserSummary> =
+        when (val result = api.updateAgent(id, body)) {
+            is ApiResult.Success -> ApiResult.Success(result.data.toSummary())
+            is ApiResult.Error -> result
+        }
+
+    override suspend fun updateManager(id: String, body: UpdateManagerRequest): ApiResult<UserSummary> =
+        when (val result = api.updateManager(id, body)) {
+            is ApiResult.Success -> ApiResult.Success(result.data.toSummary())
+            is ApiResult.Error -> result
+        }
+
+    override suspend fun updateBranchOwner(id: String, body: UpdateBranchOwnerRequest): ApiResult<UserSummary> =
+        when (val result = api.updateBranchOwner(id, body)) {
+            is ApiResult.Success -> ApiResult.Success(result.data.toSummary())
+            is ApiResult.Error -> result
         }
 }

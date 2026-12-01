@@ -62,3 +62,25 @@ data class CreateBranchOwnerRequest(
     val password: String,
     val phone: String? = null,
 )
+
+@Serializable
+data class UpdateAgentRequest(
+    val name: String,
+    val email: String,
+    val creci: String,
+    val branchOfficeId: String,
+)
+
+@Serializable
+data class UpdateManagerRequest(
+    val name: String,
+    val email: String,
+    val branchOfficeId: String,
+)
+
+@Serializable
+data class UpdateBranchOwnerRequest(
+    val name: String,
+    val email: String?,
+    val phone: String?,
+)

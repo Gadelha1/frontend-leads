@@ -1,6 +1,7 @@
 package br.com.semesperanca.frontendleads.presentation.users
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun UsersScreen(
     onCreate: () -> Unit = {},
+    onEdit: (UserUi) -> Unit = {},
     viewModel: UsersViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -90,7 +92,7 @@ fun UsersScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(uiState.displayUsers) { user ->
-                            UserCard(user = user)
+                            UserCard(user = user, onClick = { onEdit(user) })
                         }
                     }
                 }
@@ -129,9 +131,9 @@ private fun UsersEmptyState() {
 }
 
 @Composable
-private fun UserCard(user: UserUi) {
+private fun UserCard(user: UserUi, onClick: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = AppColors.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),

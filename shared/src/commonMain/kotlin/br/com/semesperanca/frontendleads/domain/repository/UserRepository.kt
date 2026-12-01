@@ -3,6 +3,9 @@ package br.com.semesperanca.frontendleads.domain.repository
 import br.com.semesperanca.frontendleads.data.dto.CreateAgentRequest
 import br.com.semesperanca.frontendleads.data.dto.CreateBranchOwnerRequest
 import br.com.semesperanca.frontendleads.data.dto.CreateManagerRequest
+import br.com.semesperanca.frontendleads.data.dto.UpdateAgentRequest
+import br.com.semesperanca.frontendleads.data.dto.UpdateBranchOwnerRequest
+import br.com.semesperanca.frontendleads.data.dto.UpdateManagerRequest
 import br.com.semesperanca.frontendleads.data.remote.ApiResult
 
 enum class UserType {
@@ -33,4 +36,10 @@ interface UserRepository {
     suspend fun createManager(body: CreateManagerRequest): ApiResult<UserSummary>
 
     suspend fun createBranchOwner(body: CreateBranchOwnerRequest): ApiResult<UserSummary>
+
+    suspend fun updateAgent(id: String, body: UpdateAgentRequest): ApiResult<UserSummary>
+
+    suspend fun updateManager(id: String, body: UpdateManagerRequest): ApiResult<UserSummary>
+
+    suspend fun updateBranchOwner(id: String, body: UpdateBranchOwnerRequest): ApiResult<UserSummary>
 }
