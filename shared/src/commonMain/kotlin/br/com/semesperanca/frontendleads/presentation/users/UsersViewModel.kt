@@ -29,6 +29,7 @@ data class UsersUiState(
     val searchQuery: String = "",
     val actionSheetUserId: String? = null,
     val canEdit: Boolean = false,
+    val canToggle: Boolean = false,
     val canDelete: Boolean = false,
 ) {
     val displayUsers: List<UserUi>
@@ -59,6 +60,7 @@ class UsersViewModel(
         _uiState.update {
             it.copy(
                 canEdit = isFullAdmin || isAdmin,
+                canToggle = isFullAdmin || isAdmin,
                 canDelete = isFullAdmin,
             )
         }
@@ -79,6 +81,7 @@ class UsersViewModel(
                             users = result.data.map { summary ->
                                 UserUi(
                                     id = summary.id,
+                                    active = summary.active,
                                     name = summary.name,
                                     email = summary.email,
                                     role = when (summary.type) {
@@ -191,6 +194,20 @@ class UsersViewModel(
                 it.copy(isLoading = true, error = null, actionSheetUserId = null)
             }
             when (val result = repository.deleteUser(id, type)) {
+                is ApiResult.Success -> load(refresh = true)
+                is ApiResult.Error -> _uiState.update {
+                    it.copy(isLoading = false, error = result.message)
+                }
+            }
+        }
+    }
+
+    fun toggleActiveUser(id: String, type: UserType) {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(isLoading = true, error = null, actionSheetUserId = null)
+            }
+            when (val result = repository.toggleActiveUser(id, type)) {
                 is ApiResult.Success -> load(refresh = true)
                 is ApiResult.Error -> _uiState.update {
                     it.copy(isLoading = false, error = result.message)

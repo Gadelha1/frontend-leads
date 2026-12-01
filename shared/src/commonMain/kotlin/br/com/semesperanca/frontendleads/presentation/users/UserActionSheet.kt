@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.com.semesperanca.frontendleads.presentation.ui.AppColors
 import br.com.semesperanca.frontendleads.resources.Res
+import br.com.semesperanca.frontendleads.resources.archive
 import br.com.semesperanca.frontendleads.resources.delete
 import br.com.semesperanca.frontendleads.resources.edit
 import org.jetbrains.compose.resources.DrawableResource
@@ -37,8 +38,10 @@ fun UserActionSheet(
     onClose: () -> Unit,
     user: UserUi?,
     canEdit: Boolean,
+    canToggle: Boolean,
     canDelete: Boolean,
     onEdit: (String) -> Unit,
+    onToggleActive: (String) -> Unit,
     onDelete: (String) -> Unit,
 ) {
     if (!isOpen || user == null) return
@@ -79,6 +82,17 @@ fun UserActionSheet(
                     label = "Editar usuário",
                 ) {
                     onEdit(user.id)
+                    onClose()
+                }
+            }
+
+            if (canToggle) {
+                ActionSheetItem(
+                    icon = Res.drawable.archive,
+                    iconTint = AppColors.Gray500,
+                    label = if (user.active) "Desativar usuário" else "Ativar usuário",
+                ) {
+                    onToggleActive(user.id)
                     onClose()
                 }
             }

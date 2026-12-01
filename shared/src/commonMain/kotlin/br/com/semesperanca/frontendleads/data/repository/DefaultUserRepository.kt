@@ -189,4 +189,11 @@ class DefaultUserRepository(
             UserType.MANAGER -> api.deleteManager(id)
             UserType.BRANCH_OWNER -> api.deleteBranchOwner(id)
         }
+
+    override suspend fun toggleActiveUser(id: String, type: UserType): ApiResult<Unit> =
+        when (type) {
+            UserType.AGENT -> api.toggleActiveAgent(id)
+            UserType.MANAGER -> api.toggleActiveManager(id)
+            UserType.BRANCH_OWNER -> api.toggleActiveBranchOwner(id)
+        }
 }

@@ -118,9 +118,15 @@ fun UsersScreen(
         onClose = viewModel::closeActionSheet,
         user = uiState.actionSheetUser,
         canEdit = uiState.canEdit,
+        canToggle = uiState.canToggle,
         canDelete = uiState.canDelete,
         onEdit = { id ->
             uiState.users.firstOrNull { it.id == id }?.let(onEdit)
+        },
+        onToggleActive = { id ->
+            uiState.users.firstOrNull { it.id == id }?.let { user ->
+                viewModel.toggleActiveUser(id, user.role.toUserType())
+            }
         },
         onDelete = { id ->
             uiState.users.firstOrNull { it.id == id }?.let { user ->
@@ -166,6 +172,12 @@ private fun UserCard(user: UserUi, onClick: () -> Unit, onMore: () -> Unit) {
             Text(text = user.email, color = AppColors.Gray500, fontSize = 13.sp)
             Spacer(modifier = Modifier.height(8.dp))
             Text(text = "Tipo: ${user.role.label}", color = AppColors.Gray600, fontSize = 13.sp)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = if (user.active) "Status: Ativo" else "Status: Inativo",
+                color = AppColors.Gray600,
+                fontSize = 13.sp,
+            )
             user.creci?.let {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(text = "CRECI: $it", color = AppColors.Gray600, fontSize = 13.sp)

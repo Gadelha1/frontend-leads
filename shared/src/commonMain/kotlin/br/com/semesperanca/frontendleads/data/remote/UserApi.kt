@@ -59,4 +59,13 @@ class UserApi(
 
     suspend fun deleteBranchOwner(id: String): ApiResult<Unit> =
         client.delete("/branch-owners/$id")
+
+    suspend fun toggleActiveAgent(id: String): ApiResult<Unit> =
+        client.patch("/real-estate-agents/$id/toggle-active")
+
+    suspend fun toggleActiveManager(id: String): ApiResult<Unit> =
+        client.patch("/managers/$id/toggle-active")
+
+    suspend fun toggleActiveBranchOwner(id: String): ApiResult<Unit> =
+        client.patch("/branch-owners/$id/toggle-active")
 }

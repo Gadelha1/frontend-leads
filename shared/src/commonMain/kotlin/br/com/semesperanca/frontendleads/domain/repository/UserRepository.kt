@@ -44,4 +44,6 @@ interface UserRepository {
     suspend fun updateBranchOwner(id: String, body: UpdateBranchOwnerRequest): ApiResult<UserSummary>
 
     suspend fun deleteUser(id: String, type: UserType): ApiResult<Unit>
+
+    suspend fun toggleActiveUser(id: String, type: UserType): ApiResult<Unit>
 }
