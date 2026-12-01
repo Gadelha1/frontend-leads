@@ -9,6 +9,7 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import kotlinx.serialization.json.Json
@@ -39,8 +40,10 @@ internal suspend inline fun <reified T> ApiClient.get(
 internal suspend inline fun <reified Req, reified Res> ApiClient.post(
     path: String,
     body: Req,
+    authenticated: Boolean = true,
 ): ApiResult<Res> = try {
     val response = client.post(path) {
+        if (!authenticated) headers.remove(HttpHeaders.Authorization)
         contentType(ContentType.Application.Json)
         setBody(apiJson.encodeToString(body))
     }
