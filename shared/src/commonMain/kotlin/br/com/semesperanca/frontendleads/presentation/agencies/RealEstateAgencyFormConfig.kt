@@ -17,46 +17,51 @@ enum class RealEstateAgencyStatus(
     INACTIVE("false", "Inativa"),
 }
 
-val realEstateAgencyFormSections: List<FormSection> =
-    listOf(
+fun realEstateAgencyFormSections(isEditing: Boolean): List<FormSection> {
+    val fields =
+        mutableListOf(
+            FormField(key = "name", label = "Nome", required = true, maxLength = 150),
+            FormField(
+                key = "cnpj",
+                label = "CNPJ",
+                required = true,
+                maxLength = 18,
+                placeholder = "00.000.000/0000-00",
+            ),
+            FormField(
+                key = "email",
+                label = "E-mail",
+                required = true,
+                maxLength = 150,
+                placeholder = "contato@agencia.com.br",
+            ),
+            FormField(
+                key = "phone",
+                label = "Telefone",
+                maxLength = 20,
+                placeholder = "(11) 99999-9999",
+                width = FormFieldWidth.HALF,
+            ),
+        )
+
+    if (isEditing) {
+        fields +=
+            FormField(
+                key = "active",
+                label = "Situação",
+                type = FormFieldType.DROPDOWN,
+                width = FormFieldWidth.HALF,
+                options = RealEstateAgencyStatus.entries.map { FormOption(value = it.value, label = it.label) },
+            )
+    }
+
+    return listOf(
         FormSection(
             title = "Dados da Agência",
-            fields =
-                listOf(
-                    FormField(key = "name", label = "Nome", required = true, maxLength = 150),
-                    FormField(
-                        key = "cnpj",
-                        label = "CNPJ",
-                        required = true,
-                        maxLength = 18,
-                        placeholder = "00.000.000/0000-00",
-                    ),
-                    FormField(
-                        key = "email",
-                        label = "E-mail",
-                        required = true,
-                        maxLength = 150,
-                        placeholder = "contato@agencia.com.br",
-                    ),
-                    FormField(
-                        key = "phone",
-                        label = "Telefone",
-                        maxLength = 20,
-                        placeholder = "(11) 99999-9999",
-                        width = FormFieldWidth.HALF,
-                    ),
-                    FormField(
-                        key = "active",
-                        label = "Situação",
-                        type = FormFieldType.DROPDOWN,
-                        width = FormFieldWidth.HALF,
-                        options = RealEstateAgencyStatus.entries.map { FormOption(value = it.value, label = it.label) },
-                    ),
-                ),
+            fields = fields,
         ),
     )
-
-val realEstateAgencyFormFields: List<FormField> = realEstateAgencyFormSections.flatMap { it.fields }
+}
 
 fun realEstateAgencyFormDefaults(agency: RealEstateAgencyDto? = null): Map<String, String> =
     mapOf(
