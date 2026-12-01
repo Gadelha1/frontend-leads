@@ -11,5 +11,5 @@ class AuthApi(
         client.post("/login", LoginRequest(email = email, password = password), authenticated = false)
 
     suspend fun register(request: RegisterRequest): ApiResult<LoginResponse> =
-        client.post("/auth/register", request)
+        client.post("/register", request, authenticated = false)
 }
