@@ -40,8 +40,10 @@ fun UserActionSheet(
     canEdit: Boolean,
     canToggle: Boolean,
     canDelete: Boolean,
+    canResetPassword: Boolean,
     onEdit: (String) -> Unit,
     onToggleActive: (String) -> Unit,
+    onResetPassword: (String) -> Unit,
     onDelete: (String) -> Unit,
 ) {
     if (!isOpen || user == null) return
@@ -93,6 +95,17 @@ fun UserActionSheet(
                     label = if (user.active) "Desativar usuário" else "Ativar usuário",
                 ) {
                     onToggleActive(user.id)
+                    onClose()
+                }
+            }
+
+            if (canResetPassword && user.role != UserRole.BRANCH_OWNER) {
+                ActionSheetItem(
+                    icon = Res.drawable.edit,
+                    iconTint = AppColors.Gray500,
+                    label = "Redefinir senha",
+                ) {
+                    onResetPassword(user.id)
                     onClose()
                 }
             }

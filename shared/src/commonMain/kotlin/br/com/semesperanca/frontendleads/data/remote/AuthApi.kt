@@ -1,8 +1,8 @@
 package br.com.semesperanca.frontendleads.data.remote
 
+import br.com.semesperanca.frontendleads.data.dto.ChangePasswordRequest
 import br.com.semesperanca.frontendleads.data.dto.LoginRequest
 import br.com.semesperanca.frontendleads.data.dto.LoginResponse
-import br.com.semesperanca.frontendleads.data.dto.ChangePasswordRequest
 import br.com.semesperanca.frontendleads.data.dto.RegisterRequest
 
 class AuthApi(

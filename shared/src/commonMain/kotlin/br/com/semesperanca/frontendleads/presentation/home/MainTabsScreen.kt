@@ -67,9 +67,11 @@ fun MainTabsScreen(
     onTabClick: (AppNavKey) -> Unit,
     onLogout: () -> Unit,
     onChangePassword: () -> Unit = {},
+    canViewUsers: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
+    val tabs = MainTab.entries.filter { it != MainTab.USUARIOS || canViewUsers }
 
     Column(modifier = Modifier.fillMaxSize().background(AppColors.Gray50)) {
         Header(
@@ -94,8 +96,8 @@ fun MainTabsScreen(
                         .height(56.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MainTab.entries.forEach { tab ->
-                    TabBarItem(
+            tabs.forEach { tab ->
+                TabBarItem(
                         title = tab.label,
                         icon = tab.icon,
                         selected = currentTopLevel == tab.key,

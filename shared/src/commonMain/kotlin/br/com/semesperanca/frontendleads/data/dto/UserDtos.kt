@@ -35,6 +35,7 @@ data class BranchOwnerDto(
     val role: String? = null,
     val active: Boolean = true,
     val createdAt: String? = null,
+    val updatedAt: String? = null,
 )
 
 @Serializable
@@ -83,4 +84,10 @@ data class UpdateBranchOwnerRequest(
     val name: String,
     val email: String?,
     val phone: String?,
+)
+
+@Serializable
+data class ResetPasswordRequest(
+    val newPassword: String,
+    val confirmPassword: String,
 )

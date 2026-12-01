@@ -3,6 +3,7 @@ package br.com.semesperanca.frontendleads.domain.repository
 import br.com.semesperanca.frontendleads.data.dto.CreateAgentRequest
 import br.com.semesperanca.frontendleads.data.dto.CreateBranchOwnerRequest
 import br.com.semesperanca.frontendleads.data.dto.CreateManagerRequest
+import br.com.semesperanca.frontendleads.data.dto.ResetPasswordRequest
 import br.com.semesperanca.frontendleads.data.dto.UpdateAgentRequest
 import br.com.semesperanca.frontendleads.data.dto.UpdateBranchOwnerRequest
 import br.com.semesperanca.frontendleads.data.dto.UpdateManagerRequest
@@ -43,7 +44,9 @@ interface UserRepository {
 
     suspend fun updateBranchOwner(id: String, body: UpdateBranchOwnerRequest): ApiResult<UserSummary>
 
+    suspend fun toggleActiveUser(id: String, type: UserType): ApiResult<Unit>
+
     suspend fun deleteUser(id: String, type: UserType): ApiResult<Unit>
 
-    suspend fun toggleActiveUser(id: String, type: UserType): ApiResult<Unit>
+    suspend fun resetPassword(id: String, type: UserType, body: ResetPasswordRequest): ApiResult<Unit>
 }

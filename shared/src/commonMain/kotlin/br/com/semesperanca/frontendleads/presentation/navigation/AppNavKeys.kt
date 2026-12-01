@@ -60,7 +60,10 @@ sealed interface AppNavKey : NavKey {
     ) : AppNavKey
 
     @Serializable
-    data class ChangePassword(val targetUserId: String? = null) : AppNavKey
+    data class ChangePassword(
+        val targetUserId: String? = null,
+        val targetType: String? = null,
+    ) : AppNavKey
 }
 
 val topLevelKeys: List<AppNavKey> =

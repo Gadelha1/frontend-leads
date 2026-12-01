@@ -6,6 +6,7 @@ import br.com.semesperanca.frontendleads.data.dto.CreateBranchOwnerRequest
 import br.com.semesperanca.frontendleads.data.dto.CreateManagerRequest
 import br.com.semesperanca.frontendleads.data.dto.ManagerDto
 import br.com.semesperanca.frontendleads.data.dto.RealEstateAgentDto
+import br.com.semesperanca.frontendleads.data.dto.ResetPasswordRequest
 import br.com.semesperanca.frontendleads.data.dto.SpringPageDto
 import br.com.semesperanca.frontendleads.data.dto.UpdateAgentRequest
 import br.com.semesperanca.frontendleads.data.dto.UpdateBranchOwnerRequest
@@ -51,6 +52,15 @@ class UserApi(
     suspend fun updateBranchOwner(id: String, body: UpdateBranchOwnerRequest): ApiResult<BranchOwnerDto> =
         client.put("/branch-owners/$id", body)
 
+    suspend fun toggleActiveAgent(id: String): ApiResult<Unit> =
+        client.patch("/real-estate-agents/$id/toggle-active")
+
+    suspend fun toggleActiveManager(id: String): ApiResult<Unit> =
+        client.patch("/managers/$id/toggle-active")
+
+    suspend fun toggleActiveBranchOwner(id: String): ApiResult<Unit> =
+        client.patch("/branch-owners/$id/toggle-active")
+
     suspend fun deleteAgent(id: String): ApiResult<Unit> =
         client.delete("/real-estate-agents/$id")
 
@@ -60,12 +70,9 @@ class UserApi(
     suspend fun deleteBranchOwner(id: String): ApiResult<Unit> =
         client.delete("/branch-owners/$id")
 
-    suspend fun toggleActiveAgent(id: String): ApiResult<Unit> =
-        client.patch("/real-estate-agents/$id/toggle-active")
+    suspend fun resetPasswordAgent(id: String, body: ResetPasswordRequest): ApiResult<Unit> =
+        client.patch("/real-estate-agents/$id/reset-password", body)
 
-    suspend fun toggleActiveManager(id: String): ApiResult<Unit> =
-        client.patch("/managers/$id/toggle-active")
-
-    suspend fun toggleActiveBranchOwner(id: String): ApiResult<Unit> =
-        client.patch("/branch-owners/$id/toggle-active")
+    suspend fun resetPasswordManager(id: String, body: ResetPasswordRequest): ApiResult<Unit> =
+        client.patch("/managers/$id/reset-password", body)
 }

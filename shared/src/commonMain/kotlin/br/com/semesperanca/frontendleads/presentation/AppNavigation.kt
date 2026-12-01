@@ -62,16 +62,17 @@ import br.com.semesperanca.frontendleads.presentation.teams.TeamsViewModel
 import br.com.semesperanca.frontendleads.presentation.teams.teamFormDefaults
 import br.com.semesperanca.frontendleads.presentation.teams.toCreateTeamRequest
 import br.com.semesperanca.frontendleads.presentation.teams.toUpdateTeamRequest
+import br.com.semesperanca.frontendleads.presentation.users.PasswordScreen
+import br.com.semesperanca.frontendleads.presentation.users.PasswordViewModel
 import br.com.semesperanca.frontendleads.presentation.users.UserFormScreen
 import br.com.semesperanca.frontendleads.presentation.users.UserFormViewModel
+import br.com.semesperanca.frontendleads.presentation.users.UsersScreen
+import br.com.semesperanca.frontendleads.presentation.users.UsersViewModel
+import br.com.semesperanca.frontendleads.presentation.users.passwordFormSections
+import br.com.semesperanca.frontendleads.presentation.users.toUserType
 import br.com.semesperanca.frontendleads.presentation.users.userFormDefaults
 import br.com.semesperanca.frontendleads.presentation.users.userFormRole
 import br.com.semesperanca.frontendleads.presentation.users.userFormSections
-import br.com.semesperanca.frontendleads.presentation.users.PasswordScreen
-import br.com.semesperanca.frontendleads.presentation.users.PasswordViewModel
-import br.com.semesperanca.frontendleads.presentation.users.passwordFormSections
-import br.com.semesperanca.frontendleads.presentation.users.UsersScreen
-import br.com.semesperanca.frontendleads.presentation.users.UsersViewModel
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -83,6 +84,7 @@ fun AppNavigation() {
     val currentUser = session.currentUser()
     val isAgent = currentUser?.role == "REAL_ESTATE_AGENT"
     val ownAgentId = currentUser?.id?.takeIf { isAgent }
+    val canViewUsers = currentUser?.role in setOf("FULL_ADMIN", "ADMIN")
 
     if (!authState.isAuthenticated) {
         AuthNavigation(loginViewModel = loginViewModel)
@@ -97,6 +99,7 @@ fun AppNavigation() {
         onTabClick = { navigator.switchTopLevel(it) },
         onLogout = loginViewModel::logout,
         onChangePassword = { navigator.navigate(AppNavKey.ChangePassword()) },
+        canViewUsers = canViewUsers,
     ) {
         NavDisplay(
             backStack = navigationState.visibleBackStack,
@@ -378,6 +381,7 @@ fun AppNavigation() {
                     }
 
                     entry<AppNavKey.Users> {
+                        val listViewModel: UsersViewModel = koinViewModel()
                         UsersScreen(
                             onCreate = {
                                 navigator.navigate(AppNavKey.UserForm(values = userFormDefaults()))
@@ -387,6 +391,15 @@ fun AppNavigation() {
                                     AppNavKey.UserForm(id = user.id, values = userFormDefaults(user)),
                                 )
                             },
+                            onResetPassword = { user ->
+                                navigator.navigate(
+                                    AppNavKey.ChangePassword(
+                                        targetUserId = user.id,
+                                        targetType = user.role.toUserType().name,
+                                    ),
+                                )
+                            },
+                            viewModel = listViewModel,
                         )
                     }
 
@@ -419,13 +432,16 @@ fun AppNavigation() {
                         )
                     }
 
-                    entry<AppNavKey.ChangePassword> {
+                    entry<AppNavKey.ChangePassword> { key ->
                         val viewModel: PasswordViewModel = koinViewModel()
                         val state by viewModel.uiState.collectAsState()
-                        LaunchedEffect(Unit) { viewModel.initialize() }
+                        val isReset = key.targetUserId != null
+                        LaunchedEffect(key) {
+                            viewModel.initialize(isReset, key.targetUserId, key.targetType)
+                        }
                         PasswordScreen(
-                            isReset = false,
-                            sections = passwordFormSections(false),
+                            isReset = isReset,
+                            sections = passwordFormSections(isReset),
                             values = state.values,
                             onValueChange = viewModel::onFieldChange,
                             isLoading = state.isLoading,

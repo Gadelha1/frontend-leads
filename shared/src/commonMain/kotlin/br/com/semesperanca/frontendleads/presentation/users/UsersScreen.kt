@@ -40,6 +40,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun UsersScreen(
     onCreate: () -> Unit = {},
     onEdit: (UserUi) -> Unit = {},
+    onResetPassword: (UserUi) -> Unit = {},
     viewModel: UsersViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -47,10 +48,11 @@ fun UsersScreen(
     Column(modifier = Modifier.fillMaxSize().background(AppColors.Gray50)) {
         if (!uiState.error.isNullOrBlank()) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(AppColors.Red50)
-                    .padding(12.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .background(AppColors.Red50)
+                        .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -94,7 +96,6 @@ fun UsersScreen(
                         items(uiState.displayUsers) { user ->
                             UserCard(
                                 user = user,
-                                onClick = { onEdit(user) },
                                 onMore = { viewModel.openActionSheet(user.id) },
                             )
                         }
@@ -120,12 +121,18 @@ fun UsersScreen(
         canEdit = uiState.canEdit,
         canToggle = uiState.canToggle,
         canDelete = uiState.canDelete,
+        canResetPassword = uiState.canResetPassword,
         onEdit = { id ->
             uiState.users.firstOrNull { it.id == id }?.let(onEdit)
         },
         onToggleActive = { id ->
             uiState.users.firstOrNull { it.id == id }?.let { user ->
                 viewModel.toggleActiveUser(id, user.role.toUserType())
+            }
+        },
+        onResetPassword = { id ->
+            uiState.users.firstOrNull { it.id == id }?.let { user ->
+                onResetPassword(user)
             }
         },
         onDelete = { id ->
@@ -159,9 +166,12 @@ private fun UsersEmptyState() {
 }
 
 @Composable
-private fun UserCard(user: UserUi, onClick: () -> Unit, onMore: () -> Unit) {
+private fun UserCard(
+    user: UserUi,
+    onMore: () -> Unit,
+) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clickable { onMore() },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = AppColors.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
@@ -172,10 +182,9 @@ private fun UserCard(user: UserUi, onClick: () -> Unit, onMore: () -> Unit) {
             Text(text = user.email, color = AppColors.Gray500, fontSize = 13.sp)
             Spacer(modifier = Modifier.height(8.dp))
             Text(text = "Tipo: ${user.role.label}", color = AppColors.Gray600, fontSize = 13.sp)
-            Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = if (user.active) "Status: Ativo" else "Status: Inativo",
-                color = AppColors.Gray600,
+                text = "Status: ${if (user.active) "Ativo" else "Inativo"}",
+                color = if (user.active) AppColors.Emerald600 else AppColors.Red600,
                 fontSize = 13.sp,
             )
             user.creci?.let {
@@ -194,9 +203,6 @@ private fun UserCard(user: UserUi, onClick: () -> Unit, onMore: () -> Unit) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(text = "Agência (ID): $it", color = AppColors.Gray600, fontSize = 13.sp)
             }
-        TextButton(onClick = onMore) {
-            Text(text = "Ações", color = AppColors.Gray600)
-        }
         }
     }
 }
