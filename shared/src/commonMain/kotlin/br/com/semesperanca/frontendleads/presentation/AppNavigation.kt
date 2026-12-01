@@ -67,6 +67,9 @@ import br.com.semesperanca.frontendleads.presentation.users.UserFormViewModel
 import br.com.semesperanca.frontendleads.presentation.users.userFormDefaults
 import br.com.semesperanca.frontendleads.presentation.users.userFormRole
 import br.com.semesperanca.frontendleads.presentation.users.userFormSections
+import br.com.semesperanca.frontendleads.presentation.users.PasswordScreen
+import br.com.semesperanca.frontendleads.presentation.users.PasswordViewModel
+import br.com.semesperanca.frontendleads.presentation.users.passwordFormSections
 import br.com.semesperanca.frontendleads.presentation.users.UsersScreen
 import br.com.semesperanca.frontendleads.presentation.users.UsersViewModel
 import org.koin.compose.koinInject
@@ -93,6 +96,7 @@ fun AppNavigation() {
         currentTopLevel = navigationState.topLevelKey,
         onTabClick = { navigator.switchTopLevel(it) },
         onLogout = loginViewModel::logout,
+        onChangePassword = { navigator.navigate(AppNavKey.ChangePassword()) },
     ) {
         NavDisplay(
             backStack = navigationState.visibleBackStack,
@@ -410,6 +414,23 @@ fun AppNavigation() {
                             isLoading = state.isLoading,
                             error = state.error,
                             onSubmit = { viewModel.save(key.id, afterSave) },
+                            onClear = viewModel::clearFields,
+                            onBack = { navigator.goBack() },
+                        )
+                    }
+
+                    entry<AppNavKey.ChangePassword> {
+                        val viewModel: PasswordViewModel = koinViewModel()
+                        val state by viewModel.uiState.collectAsState()
+                        LaunchedEffect(Unit) { viewModel.initialize() }
+                        PasswordScreen(
+                            isReset = false,
+                            sections = passwordFormSections(false),
+                            values = state.values,
+                            onValueChange = viewModel::onFieldChange,
+                            isLoading = state.isLoading,
+                            error = state.error,
+                            onSubmit = { viewModel.save { navigator.goBack() } },
                             onClear = viewModel::clearFields,
                             onBack = { navigator.goBack() },
                         )

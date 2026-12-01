@@ -31,6 +31,7 @@ import br.com.semesperanca.frontendleads.presentation.leads.LeadsViewModel
 import br.com.semesperanca.frontendleads.presentation.properties.PropertiesViewModel
 import br.com.semesperanca.frontendleads.presentation.properties.PropertyFormViewModel
 import br.com.semesperanca.frontendleads.presentation.teams.TeamsViewModel
+import br.com.semesperanca.frontendleads.presentation.users.PasswordViewModel
 import br.com.semesperanca.frontendleads.presentation.users.UserFormViewModel
 import br.com.semesperanca.frontendleads.presentation.users.UsersViewModel
 import org.koin.core.context.startKoin
@@ -68,6 +69,7 @@ private val presentationModule =
         viewModelOf(::RegisterViewModel)
         viewModelOf(::UsersViewModel)
         viewModelOf(::UserFormViewModel)
+        viewModelOf(::PasswordViewModel)
         viewModelOf(::TeamsViewModel)
         viewModelOf(::ActivitiesViewModel)
         viewModelOf(::RealEstateAgencyViewModel)

@@ -1,5 +1,6 @@
 package br.com.semesperanca.frontendleads.data.repository
 
+import br.com.semesperanca.frontendleads.data.dto.ChangePasswordRequest
 import br.com.semesperanca.frontendleads.data.dto.RegisterRequest
 import br.com.semesperanca.frontendleads.data.remote.ApiResult
 import br.com.semesperanca.frontendleads.data.remote.AuthApi
@@ -27,6 +28,9 @@ class DefaultAuthRepository(
             }
             is ApiResult.Error -> result
         }
+
+    override suspend fun changePassword(request: ChangePasswordRequest): ApiResult<Unit> =
+        authApi.changePassword(request)
 
     override fun isLoggedIn(): Boolean = session.isLoggedIn
 

@@ -2,6 +2,7 @@ package br.com.semesperanca.frontendleads.data.remote
 
 import br.com.semesperanca.frontendleads.data.dto.LoginRequest
 import br.com.semesperanca.frontendleads.data.dto.LoginResponse
+import br.com.semesperanca.frontendleads.data.dto.ChangePasswordRequest
 import br.com.semesperanca.frontendleads.data.dto.RegisterRequest
 
 class AuthApi(
@@ -12,4 +13,7 @@ class AuthApi(
 
     suspend fun register(request: RegisterRequest): ApiResult<LoginResponse> =
         client.post("/register", request, authenticated = false)
+
+    suspend fun changePassword(request: ChangePasswordRequest): ApiResult<Unit> =
+        client.patch("/change-password", request)
 }

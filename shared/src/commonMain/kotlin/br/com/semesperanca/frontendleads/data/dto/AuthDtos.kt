@@ -19,3 +19,10 @@ data class RegisterRequest(
     val email: String,
     val password: String,
 )
+
+@Serializable
+data class ChangePasswordRequest(
+    val currentPassword: String,
+    val newPassword: String,
+    val confirmPassword: String,
+)
