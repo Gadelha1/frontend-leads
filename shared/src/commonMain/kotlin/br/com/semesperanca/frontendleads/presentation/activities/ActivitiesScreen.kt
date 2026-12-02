@@ -170,6 +170,8 @@ private fun ActivityCard(activity: ActivityDto, onEdit: () -> Unit, onDelete: ()
 fun ActivityFormScreen(
     isEditing: Boolean,
     values: Map<String, String>,
+    leads: List<br.com.semesperanca.frontendleads.data.dto.LeadDto>,
+    properties: List<br.com.semesperanca.frontendleads.data.dto.PropertyDto>,
     onValueChange: (String, String) -> Unit,
     isLoading: Boolean,
     error: String?,
@@ -183,11 +185,11 @@ fun ActivityFormScreen(
     ) {
         SubHeader(title = if (isEditing) "Editar Atividade" else "Nova Atividade", onBack = onDismiss)
         DynamicForm(
-            sections = activityFormSections,
+            sections = activityFormSections(leads, properties),
             values = values,
             onValueChange = onValueChange,
             onSubmit = onSubmit,
-            onClear = { activityFormFields.forEach { onValueChange(it.key, "") } },
+            onClear = { activityFormFields(leads, properties).forEach { onValueChange(it.key, "") } },
             modifier = Modifier.weight(1f),
             submitLabel = "Gravar",
             isLoading = isLoading,

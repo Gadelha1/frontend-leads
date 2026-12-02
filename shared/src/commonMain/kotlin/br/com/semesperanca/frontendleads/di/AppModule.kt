@@ -5,6 +5,7 @@ import br.com.semesperanca.frontendleads.data.remote.ApiClient
 import br.com.semesperanca.frontendleads.data.remote.AuthApi
 import br.com.semesperanca.frontendleads.data.remote.BranchOfficeApi
 import br.com.semesperanca.frontendleads.data.remote.LeadApi
+import br.com.semesperanca.frontendleads.data.remote.ManagerApi
 import br.com.semesperanca.frontendleads.data.remote.PropertyApi
 import br.com.semesperanca.frontendleads.data.remote.RealEstateAgencyApi
 import br.com.semesperanca.frontendleads.data.remote.TeamApi
@@ -54,6 +55,7 @@ private val dataModule =
         single { BranchOfficeApi(get()) }
         single { UserApi(get()) }
         single { PropertyApi(get()) }
+        single { ManagerApi(get()) }
         single<AuthRepository> { DefaultAuthRepository(get(), get()) }
         single<UserRepository> { DefaultUserRepository(get()) }
         single<LeadRepository> { DefaultLeadRepository(get()) }
