@@ -9,16 +9,20 @@ import br.com.semesperanca.frontendleads.data.remote.PropertyApi
 import br.com.semesperanca.frontendleads.data.remote.RealEstateAgencyApi
 import br.com.semesperanca.frontendleads.data.remote.TeamApi
 import br.com.semesperanca.frontendleads.data.remote.UserApi
+import br.com.semesperanca.frontendleads.data.repository.DefaultBranchOfficeRepository
 import br.com.semesperanca.frontendleads.data.repository.DefaultAuthRepository
 import br.com.semesperanca.frontendleads.data.repository.DefaultLeadRepository
 import br.com.semesperanca.frontendleads.data.repository.DefaultPropertyRepository
 import br.com.semesperanca.frontendleads.data.repository.DefaultUserRepository
+import br.com.semesperanca.frontendleads.data.repository.DefaultRealEstateAgencyRepository
 import br.com.semesperanca.frontendleads.data.storage.KeyValueStore
 import br.com.semesperanca.frontendleads.data.storage.SessionStorage
 import br.com.semesperanca.frontendleads.data.storage.createKeyValueStore
 import br.com.semesperanca.frontendleads.domain.repository.AuthRepository
+import br.com.semesperanca.frontendleads.domain.repository.BranchOfficeRepository
 import br.com.semesperanca.frontendleads.domain.repository.LeadRepository
 import br.com.semesperanca.frontendleads.domain.repository.PropertyRepository
+import br.com.semesperanca.frontendleads.domain.repository.RealEstateAgencyRepository
 import br.com.semesperanca.frontendleads.domain.repository.UserRepository
 import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesViewModel
 import br.com.semesperanca.frontendleads.presentation.agencies.RealEstateAgencyViewModel
@@ -54,6 +58,8 @@ private val dataModule =
         single<UserRepository> { DefaultUserRepository(get()) }
         single<LeadRepository> { DefaultLeadRepository(get()) }
         single<PropertyRepository> { DefaultPropertyRepository(get()) }
+        single<RealEstateAgencyRepository> { DefaultRealEstateAgencyRepository(get()) }
+        single<BranchOfficeRepository> { DefaultBranchOfficeRepository(get()) }
     }
 
 private val presentationModule =

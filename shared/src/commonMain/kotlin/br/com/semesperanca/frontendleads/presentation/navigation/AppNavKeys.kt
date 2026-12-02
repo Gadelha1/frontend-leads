@@ -44,13 +44,11 @@ sealed interface AppNavKey : NavKey {
     data object AssociateDevice : AppNavKey
 
     @Serializable
-    data class AgencyForm(val id: String? = null, val values: Map<String, String> = emptyMap()) : AppNavKey
+    data class AgencyForm(val id: String? = null) : AppNavKey
 
     @Serializable
     data class BranchOfficeForm(
         val id: String? = null,
-        val values: Map<String, String> = emptyMap(),
-        val wasActive: Boolean = false,
     ) : AppNavKey
 
     @Serializable

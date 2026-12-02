@@ -20,6 +20,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -54,6 +55,10 @@ fun RealEstateAgenciesScreen(
     val viewModel: RealEstateAgencyViewModel = koinViewModel()
     val state by viewModel.uiState.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadAgencies()
+    }
 
     Box(modifier = Modifier.fillMaxSize().background(AppColors.Gray50)) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -187,6 +192,7 @@ fun RealEstateAgencyFormScreen(
     isLoading: Boolean,
     error: String?,
     onSubmit: () -> Unit,
+    onClear: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     Column(
@@ -197,13 +203,12 @@ fun RealEstateAgencyFormScreen(
     ) {
         SubHeader(title = if (isEditing) "Editar Agência" else "Nova Agência", onBack = onDismiss)
         DynamicForm(
-            sections = realEstateAgencyFormSections,
+            sections = realEstateAgencyFormSections(isEditing),
             values = values,
             onValueChange = onValueChange,
             onSubmit = onSubmit,
-            onClear = { realEstateAgencyFormFields.forEach { onValueChange(it.key, "") } },
+            onClear = onClear,
             modifier = Modifier.weight(1f),
-            submitLabel = "Gravar",
             isLoading = isLoading,
             errorMessage = error,
         )
