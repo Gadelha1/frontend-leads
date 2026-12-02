@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import br.com.semesperanca.frontendleads.data.dto.ManagerDto
 import br.com.semesperanca.frontendleads.data.dto.TeamDto
 import br.com.semesperanca.frontendleads.presentation.ui.AddButton
 import br.com.semesperanca.frontendleads.presentation.ui.AppColors
@@ -53,6 +54,31 @@ fun TeamsScreen(
     val state by viewModel.uiState.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
 
+    if (state.showForm) {
+        val editing = state.editingTeam
+        val formValues = remember(editing) {
+            mutableStateMapOf<String, String>().apply { putAll(teamFormDefaults(editing)) }
+        }
+        TeamFormScreen(
+            isEditing = editing != null,
+            values = formValues,
+            managers = state.managers,
+            onValueChange = { k, v -> formValues[k] = v },
+            isLoading = state.isLoading,
+            error = state.error,
+            onSubmit = {
+                if (editing != null) {
+                    viewModel.update(editing.id!!, toUpdateTeamRequest(formValues))
+                } else {
+                    viewModel.create(toCreateTeamRequest(formValues))
+                }
+            },
+            onDismiss = { viewModel.dismissForm() },
+        )
+        return
+    }
+
+    }
     Box(modifier = Modifier.fillMaxSize().background(AppColors.Gray50)) {
         Column(modifier = Modifier.fillMaxSize()) {
             Spacer(modifier = Modifier.height(8.dp))
@@ -155,6 +181,7 @@ private fun TeamCard(team: TeamDto, onEdit: () -> Unit, onDelete: () -> Unit) {
 fun TeamFormScreen(
     isEditing: Boolean,
     values: Map<String, String>,
+    managers: List<ManagerDto>,
     onValueChange: (String, String) -> Unit,
     isLoading: Boolean,
     error: String?,
@@ -168,12 +195,20 @@ fun TeamFormScreen(
     ) {
         SubHeader(title = if (isEditing) "Editar Time" else "Novo Time", onBack = onDismiss)
         DynamicForm(
+<<<<<<< HEAD
             sections = teamFormSections,
             values = values,
             onValueChange = onValueChange,
             onSubmit = onSubmit,
             onClear = { teamFormFields.forEach { onValueChange(it.key, "") } },
             modifier = Modifier.weight(1f),
+=======
+            fields = teamFormFields(managers),
+            values = values,
+            onValueChange = onValueChange,
+            onSubmit = onSubmit,
+            onClear = { teamFormFields(managers).forEach { onValueChange(it.key, "") } },
+>>>>>>> 5407c1e (:sparkles: feat: replace manager ID input with dropdown showing manager names)
             submitLabel = if (isEditing) "Gravar" else "Gravar",
             isLoading = isLoading,
             errorMessage = error,
