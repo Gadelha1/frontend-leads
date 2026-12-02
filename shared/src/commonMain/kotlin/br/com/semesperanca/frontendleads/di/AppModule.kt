@@ -26,8 +26,10 @@ import br.com.semesperanca.frontendleads.domain.repository.UserRepository
 import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesViewModel
 import br.com.semesperanca.frontendleads.presentation.agencies.RealEstateAgencyViewModel
 import br.com.semesperanca.frontendleads.presentation.auth.LoginViewModel
+import br.com.semesperanca.frontendleads.presentation.auth.RegisterViewModel
 import br.com.semesperanca.frontendleads.presentation.branches.BranchOfficeViewModel
 import br.com.semesperanca.frontendleads.presentation.leads.LeadDetailViewModel
+import br.com.semesperanca.frontendleads.presentation.leads.LeadFormViewModel
 import br.com.semesperanca.frontendleads.presentation.leads.LeadsViewModel
 import br.com.semesperanca.frontendleads.presentation.properties.PropertiesViewModel
 import br.com.semesperanca.frontendleads.presentation.properties.PropertyFormViewModel
@@ -66,12 +68,14 @@ private val presentationModule =
     module {
         single { SensorRefreshNotifier() }
         viewModelOf(::LeadsViewModel)
+        viewModelOf(::LeadFormViewModel)
         viewModelOf(::LeadDetailViewModel)
         viewModelOf(::PropertiesViewModel)
         viewModelOf(::PropertyFormViewModel)
         viewModelOf(::SensorsViewModel)
         viewModelOf(::SensorDetailViewModel)
         viewModelOf(::LoginViewModel)
+        viewModelOf(::RegisterViewModel)
         viewModelOf(::UsersViewModel)
         viewModelOf(::TeamsViewModel)
         viewModelOf(::ActivitiesViewModel)

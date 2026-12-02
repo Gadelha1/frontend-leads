@@ -23,8 +23,12 @@ fun DynamicForm(
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
     submitLabel: String = "Gravar",
+    loadingLabel: String = "Gravando...",
     isLoading: Boolean = false,
     errorMessage: String? = null,
+    showClear: Boolean = true,
+    secondaryLabel: String? = null,
+    onSecondary: () -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -37,20 +41,20 @@ fun DynamicForm(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
         ) {
-            ReusableForm(
-                sections = sections,
-                values = values,
-                onValueChange = onValueChange,
-            )
-
             errorMessage?.let {
                 Text(
                     text = it,
                     color = AppColors.Red500,
                     fontSize = 13.sp,
-                    modifier = Modifier.padding(top = 12.dp),
+                    modifier = Modifier.padding(bottom = 12.dp),
                 )
             }
+
+            ReusableForm(
+                sections = sections,
+                values = values,
+                onValueChange = onValueChange,
+            )
         }
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -59,7 +63,11 @@ fun DynamicForm(
             onSave = onSubmit,
             onClear = onClear,
             saveLabel = submitLabel,
+            loadingLabel = loadingLabel,
             isLoading = isLoading,
+            showClear = showClear,
+            secondaryLabel = secondaryLabel,
+            onSecondary = onSecondary,
         )
     }
 }

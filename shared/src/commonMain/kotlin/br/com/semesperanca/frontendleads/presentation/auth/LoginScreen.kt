@@ -46,6 +46,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun LoginScreen(
+    onNavigateToRegister: () -> Unit,
     viewModel: LoginViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -193,11 +194,11 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     TextButton(
-                        onClick = { },
+                        onClick = onNavigateToRegister,
                         enabled = !uiState.isLoading,
                     ) {
                         Text(
-                            text = "Esqueci minha senha",
+                            text = "Ir para registro",
                             color = AppColors.Emerald600,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,

@@ -1,5 +1,13 @@
 package br.com.semesperanca.frontendleads.data.storage
 
+import br.com.semesperanca.frontendleads.data.dto.SessionUser
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
 class SessionStorage(
     private val store: KeyValueStore,
 ) {
@@ -13,6 +21,27 @@ class SessionStorage(
 
     val isLoggedIn: Boolean
         get() = !token.isNullOrBlank()
+
+    @OptIn(ExperimentalEncodingApi::class)
+    fun currentUser(): SessionUser? {
+        val jwt = token ?: return null
+        val payload = jwt.substringAfter('.', "").substringBefore('.')
+        if (payload.isBlank()) return null
+
+        return runCatching {
+            val decoded =
+                Base64.UrlSafe
+                    .withPadding(Base64.PaddingOption.PRESENT_OPTIONAL)
+                    .decode(payload)
+                    .decodeToString()
+            val claims = Json.parseToJsonElement(decoded).jsonObject
+            SessionUser(
+                id = claims["sub"]?.jsonPrimitive?.contentOrNull,
+                role = claims["role"]?.jsonPrimitive?.contentOrNull,
+                email = claims["email"]?.jsonPrimitive?.contentOrNull,
+            )
+        }.getOrNull()
+    }
 
     fun clear() {
         store.remove(tokenKey)
