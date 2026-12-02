@@ -3,6 +3,7 @@ package br.com.semesperanca.frontendleads.presentation.sensors
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.semesperanca.frontendleads.data.dto.SensorMetricDto
+import br.com.semesperanca.frontendleads.data.dto.UpdatePropertySensorRequestDto
 import br.com.semesperanca.frontendleads.data.remote.ApiResult
 import br.com.semesperanca.frontendleads.domain.repository.PropertyRepository
 import br.com.semesperanca.frontendleads.domain.repository.SensorRepository
@@ -19,15 +20,23 @@ import kotlinx.coroutines.launch
 data class SensorListItem(
     val deviceId: String,
     val isBound: Boolean,
+    val bindingId: String? = null,
     val propertyId: String? = null,
     val propertyTitle: String? = null,
+    val label: String? = null,
+    val active: Boolean = true,
     val reading: SensorMetricDto? = null,
-)
+) {
+    val displayName: String
+        get() = label?.takeIf { it.isNotBlank() } ?: deviceId
+}
 
 data class SensorsUiState(
     val sensors: List<SensorListItem> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
+    val successMessage: String? = null,
+    val updatingDeviceId: String? = null,
     val searchQuery: String = "",
 ) {
     val displaySensors: List<SensorListItem>
@@ -36,6 +45,7 @@ data class SensorsUiState(
             if (query.isEmpty()) return sensors
             return sensors.filter { sensor ->
                 sensor.deviceId.lowercase().contains(query) ||
+                    sensor.label.orEmpty().lowercase().contains(query) ||
                     sensor.propertyTitle.orEmpty().lowercase().contains(query)
             }
         }
@@ -112,15 +122,21 @@ class SensorsViewModel(
                             SensorListItem(
                                 deviceId = deviceId,
                                 isBound = binding != null,
+                                bindingId = binding?.id,
                                 propertyId = binding?.propertyId,
                                 propertyTitle =
                                     binding?.propertyId?.let { id ->
                                         titles[id] ?: "Imóvel ${id.take(8)}"
                                     },
+                                label = binding?.label,
+                                active = binding?.active ?: true,
                                 reading = readings[deviceId.uppercase()],
                             )
                         }
-                        .sortedByDescending { it.reading?.recordedAt.orEmpty() }
+                        .sortedWith(
+                            compareByDescending<SensorListItem> { it.active }
+                                .thenByDescending { it.reading?.recordedAt.orEmpty() },
+                        )
 
                 _uiState.update {
                     it.copy(
@@ -133,11 +149,54 @@ class SensorsViewModel(
         }
     }
 
+    /** Ativa/desativa um sensor. Sensores inativos continuam na lista, porém em card cinza. */
+    fun setSensorActive(
+        sensor: SensorListItem,
+        active: Boolean,
+    ) {
+        val bindingId = sensor.bindingId ?: return
+        if (_uiState.value.updatingDeviceId != null) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(updatingDeviceId = sensor.deviceId, error = null, successMessage = null) }
+            when (
+                val result =
+                    sensorRepository.updateBinding(
+                        bindingId,
+                        UpdatePropertySensorRequestDto(active = active),
+                    )
+            ) {
+                is ApiResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            updatingDeviceId = null,
+                            successMessage = if (active) "Sensor ativado." else "Sensor desativado.",
+                        )
+                    }
+                    refreshNotifier.notifyChanged()
+                }
+
+                is ApiResult.Error ->
+                    _uiState.update {
+                        it.copy(updatingDeviceId = null, error = translateActionError(result))
+                    }
+            }
+        }
+    }
+
     fun onSearchChange(value: String) {
         _uiState.update { it.copy(searchQuery = value) }
     }
 
     fun clearMessages() {
-        _uiState.update { it.copy(error = null) }
+        _uiState.update { it.copy(error = null, successMessage = null) }
     }
+
+    private fun translateActionError(error: ApiResult.Error): String =
+        when (error.status) {
+            401 -> "Sessão expirada. Faça login novamente."
+            403 -> "Você não tem permissão para alterar sensores."
+            404 -> "Sensor não encontrado. Atualize a lista e tente novamente."
+            else -> error.message
+        }
 }

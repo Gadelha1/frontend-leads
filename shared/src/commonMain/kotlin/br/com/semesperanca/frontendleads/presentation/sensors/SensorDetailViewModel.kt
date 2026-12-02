@@ -3,7 +3,9 @@ package br.com.semesperanca.frontendleads.presentation.sensors
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.semesperanca.frontendleads.data.dto.PropertyDto
+import br.com.semesperanca.frontendleads.data.dto.PropertySensorDto
 import br.com.semesperanca.frontendleads.data.dto.SensorMetricDto
+import br.com.semesperanca.frontendleads.data.dto.UpdatePropertySensorRequestDto
 import br.com.semesperanca.frontendleads.data.remote.ApiResult
 import br.com.semesperanca.frontendleads.domain.repository.PropertyRepository
 import br.com.semesperanca.frontendleads.domain.repository.SensorRepository
@@ -20,18 +22,20 @@ private const val METRICS_REFRESH_INTERVAL_MS = 30_000L
 
 data class SensorDetailUiState(
     val properties: List<PropertyDto> = emptyList(),
+    val binding: PropertySensorDto? = null,
     val reading: SensorMetricDto? = null,
     val isLoadingReading: Boolean = false,
     val metricsError: String? = null,
     val isLoading: Boolean = false,
+    val isLoadingBinding: Boolean = false,
     val isSubmitting: Boolean = false,
     val error: String? = null,
-    val success: SensorAssociationSuccess? = null,
+    val success: SensorDetailMessage? = null,
 )
 
-data class SensorAssociationSuccess(
-    val propertyTitle: String,
-    val deviceId: String,
+data class SensorDetailMessage(
+    val title: String,
+    val message: String,
 )
 
 class SensorDetailViewModel(
@@ -61,6 +65,27 @@ class SensorDetailViewModel(
 
                 is ApiResult.Error ->
                     _uiState.update { it.copy(isLoading = false, error = result.message) }
+            }
+        }
+    }
+
+    /** Carrega o vínculo atual do dispositivo (label, situação e imóvel). */
+    fun loadSensor(deviceId: String) {
+        val cleanDeviceId = deviceId.trim()
+        if (cleanDeviceId.isBlank()) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingBinding = true) }
+            when (val result = sensorRepository.listBindings()) {
+                is ApiResult.Success -> {
+                    val binding = result.data.firstOrNull { it.deviceId.equals(cleanDeviceId, ignoreCase = true) }
+                    _uiState.update { it.copy(binding = binding, isLoadingBinding = false) }
+                }
+
+                is ApiResult.Error ->
+                    _uiState.update {
+                        it.copy(isLoadingBinding = false, error = translateError(result))
+                    }
             }
         }
     }
@@ -116,29 +141,219 @@ class SensorDetailViewModel(
         }
     }
 
-    fun associate(propertyId: String, deviceId: String) {
-        val cleanPropertyId = propertyId.trim()
+    /**
+     * Salva label e vínculo. Quando o imóvel muda, revincula o dispositivo; caso
+     * contrário atualiza somente o label do vínculo existente.
+     */
+    fun save(
+        deviceId: String,
+        propertyId: String,
+        label: String,
+    ) {
         val cleanDeviceId = deviceId.trim()
-        if (cleanPropertyId.isBlank() || cleanDeviceId.isBlank()) {
+        val cleanPropertyId = propertyId.trim()
+        val cleanLabel = label.trim()
+        val current = _uiState.value.binding
+
+        if (cleanDeviceId.isBlank()) return
+        if (current != null && !current.active) {
+            _uiState.update { it.copy(error = "Ative o sensor antes de associar.") }
+            return
+        }
+        if (cleanPropertyId.isBlank()) {
             _uiState.update { it.copy(error = "Selecione um imóvel para associar o sensor.") }
             return
         }
         if (_uiState.value.isSubmitting) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isSubmitting = true, error = null) }
-            when (val result = sensorRepository.bindSensor(cleanPropertyId, cleanDeviceId)) {
+            _uiState.update { it.copy(isSubmitting = true, error = null, success = null) }
+
+            if (current?.propertyId == cleanPropertyId) {
+                updateLabel(current, cleanDeviceId, cleanLabel)
+                return@launch
+            }
+
+            when (val bindResult = sensorRepository.bindSensor(cleanPropertyId, cleanDeviceId)) {
                 is ApiResult.Success -> {
-                    val propertyTitle =
-                        _uiState.value.properties.firstOrNull { it.id == cleanPropertyId }?.title
-                            ?: "Imóvel selecionado"
+                    val bound = bindResult.data
+                    val labelResult =
+                        if (bound.id != null && cleanLabel != bound.label.orEmpty()) {
+                            sensorRepository.updateBinding(
+                                bound.id,
+                                UpdatePropertySensorRequestDto(label = cleanLabel),
+                            )
+                        } else {
+                            null
+                        }
+
+                    if (labelResult is ApiResult.Error) {
+                        _uiState.update {
+                            it.copy(
+                                isSubmitting = false,
+                                binding = bound,
+                                error = translateError(labelResult),
+                            )
+                        }
+                        refreshNotifier.notifyChanged()
+                        return@launch
+                    }
+
+                    val finalBinding = (labelResult as? ApiResult.Success)?.data ?: bound
+                    val propertyTitle = propertyTitle(finalBinding.propertyId)
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
+                            binding = finalBinding,
                             success =
-                                SensorAssociationSuccess(
-                                    propertyTitle = propertyTitle,
-                                    deviceId = result.data.deviceId.ifBlank { cleanDeviceId },
+                                SensorDetailMessage(
+                                    title = "Associação registrada",
+                                    message =
+                                        "Sensor ${finalBinding.deviceId} associado ao imóvel $propertyTitle.",
+                                ),
+                        )
+                    }
+                    refreshNotifier.notifyChanged()
+                }
+
+                is ApiResult.Error ->
+                    _uiState.update {
+                        it.copy(isSubmitting = false, error = translateError(bindResult))
+                    }
+            }
+        }
+    }
+
+    private suspend fun updateLabel(
+        current: PropertySensorDto,
+        deviceId: String,
+        label: String,
+    ) {
+        val bindingId = current.id
+        if (bindingId == null) {
+            _uiState.update {
+                it.copy(isSubmitting = false, error = "Vínculo não encontrado. Atualize a tela e tente novamente.")
+            }
+            return
+        }
+
+        if (label == current.label.orEmpty()) {
+            _uiState.update {
+                it.copy(
+                    isSubmitting = false,
+                    success =
+                        SensorDetailMessage(
+                            title = "Dados atualizados",
+                            message = "Nenhuma alteração para salvar no sensor $deviceId.",
+                        ),
+                )
+            }
+            return
+        }
+
+        when (
+            val result =
+                sensorRepository.updateBinding(
+                    bindingId,
+                    UpdatePropertySensorRequestDto(label = label),
+                )
+        ) {
+            is ApiResult.Success ->
+                _uiState.update {
+                    it.copy(
+                        isSubmitting = false,
+                        binding = result.data,
+                        success =
+                            SensorDetailMessage(
+                                title = "Dados atualizados",
+                                message = "Sensor ${result.data.deviceId} atualizado.",
+                            ),
+                    )
+                }
+
+            is ApiResult.Error ->
+                _uiState.update {
+                    it.copy(isSubmitting = false, error = translateError(result))
+                }
+        }
+    }
+
+    /** Remove o vínculo atual; o dispositivo continua existindo, porém sem imóvel. */
+    fun disassociate(deviceId: String) {
+        val binding = _uiState.value.binding ?: return
+        val bindingId = binding.id
+        if (bindingId == null) {
+            _uiState.update {
+                it.copy(error = "Vínculo não encontrado. Atualize a tela e tente novamente.")
+            }
+            return
+        }
+        if (_uiState.value.isSubmitting) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSubmitting = true, error = null, success = null) }
+            when (val result = sensorRepository.deleteBinding(bindingId)) {
+                is ApiResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isSubmitting = false,
+                            binding = null,
+                            success =
+                                SensorDetailMessage(
+                                    title = "Sensor desvinculado",
+                                    message = "Sensor ${deviceId.trim()} não está mais vinculado a um imóvel.",
+                                ),
+                        )
+                    }
+                    refreshNotifier.notifyChanged()
+                }
+
+                is ApiResult.Error ->
+                    _uiState.update {
+                        it.copy(isSubmitting = false, error = translateError(result))
+                    }
+            }
+        }
+    }
+
+    /** Ativa ou desativa o sensor. Inativos não podem ser associados. */
+    fun setActive(
+        deviceId: String,
+        active: Boolean,
+    ) {
+        val binding = _uiState.value.binding ?: return
+        val bindingId = binding.id
+        if (bindingId == null) {
+            _uiState.update {
+                it.copy(error = "Vínculo não encontrado. Atualize a tela e tente novamente.")
+            }
+            return
+        }
+        if (_uiState.value.isSubmitting) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSubmitting = true, error = null, success = null) }
+            when (
+                val result =
+                    sensorRepository.updateBinding(
+                        bindingId,
+                        UpdatePropertySensorRequestDto(active = active),
+                    )
+            ) {
+                is ApiResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isSubmitting = false,
+                            binding = result.data,
+                            success =
+                                SensorDetailMessage(
+                                    title = if (active) "Sensor ativado" else "Sensor desativado",
+                                    message =
+                                        if (active) {
+                                            "Sensor ${deviceId.trim()} ativado. Ele já pode ser associado."
+                                        } else {
+                                            "Sensor ${deviceId.trim()} desativado. Ele não pode ser associado enquanto estiver inativo."
+                                        },
                                 ),
                         )
                     }
@@ -157,11 +372,16 @@ class SensorDetailViewModel(
         _uiState.update { it.copy(error = null, success = null) }
     }
 
+    private fun propertyTitle(propertyId: String?): String =
+        _uiState.value.properties.firstOrNull { it.id == propertyId }?.title ?: "Imóvel selecionado"
+
     private fun translateError(error: ApiResult.Error): String =
         when (error.status) {
             401 -> "Sessão expirada. Faça login novamente."
-            403 -> "Você não tem permissão para associar sensores."
-            500 -> "Não foi possível associar. O imóvel já pode ter um sensor ou o dispositivo já está em uso."
+            403 -> "Você não tem permissão para alterar sensores."
+            404 -> "Sensor ou imóvel não encontrado."
+            409 -> error.message
+            500 -> "Não foi possível salvar. O imóvel já pode ter um sensor ou o dispositivo já está em uso."
             else -> error.message
         }
 
