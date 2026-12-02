@@ -7,7 +7,7 @@ import br.com.semesperanca.frontendleads.data.remote.ApiResult
 import br.com.semesperanca.frontendleads.data.remote.RealEstateAgencyApi
 import br.com.semesperanca.frontendleads.domain.repository.RealEstateAgencyRepository
 
-class RealEstateAgencyRepositorioRemoto(
+class DefaultRealEstateAgencyRepository(
     private val api: RealEstateAgencyApi,
 ) : RealEstateAgencyRepository {
     override suspend fun findAll(): ApiResult<List<RealEstateAgencyDto>> = api.findAll()

@@ -7,7 +7,7 @@ import br.com.semesperanca.frontendleads.data.remote.ApiResult
 import br.com.semesperanca.frontendleads.data.remote.BranchOfficeApi
 import br.com.semesperanca.frontendleads.domain.repository.BranchOfficeRepository
 
-class BranchOfficeRepositorioRemoto(
+class DefaultBranchOfficeRepository(
     private val api: BranchOfficeApi,
 ) : BranchOfficeRepository {
     override suspend fun findAll(): ApiResult<List<BranchOfficeDto>> = api.findAll()

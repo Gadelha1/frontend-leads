@@ -9,12 +9,12 @@ import br.com.semesperanca.frontendleads.data.remote.PropertyApi
 import br.com.semesperanca.frontendleads.data.remote.RealEstateAgencyApi
 import br.com.semesperanca.frontendleads.data.remote.TeamApi
 import br.com.semesperanca.frontendleads.data.remote.UserApi
-import br.com.semesperanca.frontendleads.data.repository.BranchOfficeRepositorioRemoto
+import br.com.semesperanca.frontendleads.data.repository.DefaultBranchOfficeRepository
 import br.com.semesperanca.frontendleads.data.repository.DefaultAuthRepository
 import br.com.semesperanca.frontendleads.data.repository.DefaultLeadRepository
 import br.com.semesperanca.frontendleads.data.repository.DefaultPropertyRepository
 import br.com.semesperanca.frontendleads.data.repository.DefaultUserRepository
-import br.com.semesperanca.frontendleads.data.repository.RealEstateAgencyRepositorioRemoto
+import br.com.semesperanca.frontendleads.data.repository.DefaultRealEstateAgencyRepository
 import br.com.semesperanca.frontendleads.data.storage.KeyValueStore
 import br.com.semesperanca.frontendleads.data.storage.SessionStorage
 import br.com.semesperanca.frontendleads.data.storage.createKeyValueStore
@@ -58,8 +58,8 @@ private val dataModule =
         single<UserRepository> { DefaultUserRepository(get()) }
         single<LeadRepository> { DefaultLeadRepository(get()) }
         single<PropertyRepository> { DefaultPropertyRepository(get()) }
-        single<RealEstateAgencyRepository> { RealEstateAgencyRepositorioRemoto(get()) }
-        single<BranchOfficeRepository> { BranchOfficeRepositorioRemoto(get()) }
+        single<RealEstateAgencyRepository> { DefaultRealEstateAgencyRepository(get()) }
+        single<BranchOfficeRepository> { DefaultBranchOfficeRepository(get()) }
     }
 
 private val presentationModule =
