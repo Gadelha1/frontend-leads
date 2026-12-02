@@ -1,31 +1,28 @@
 package br.com.semesperanca.frontendleads.data.dto
 
-import kotlinx.datetime.Instant
-import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class PropertySensorDto(
     val id: String? = null,
-    val propertyId: String? = null,
-    val deviceId: String? = null,
-    val sensorType: String? = null,
+    val propertyId: String,
+    val deviceId: String,
     val label: String? = null,
-    val isActive: Boolean = true,
-    val installedAt: LocalDateTime? = null,
-    val createdAt: LocalDateTime? = null,
+    val active: Boolean = true,
+    val samplingIntervalSeconds: Int? = null,
+    val installedAt: String? = null,
+    val createdAt: String? = null,
 )
 
 @Serializable
 data class SensorMetricDto(
-    val id: String? = null,
-    val deviceId: String? = null,
-    val temperature: Double? = null,
-    val humidity: Double? = null,
-    val luminosity: Double? = null,
+    val deviceId: String,
+    val temperature: Double,
+    val humidity: Double,
+    val luminosity: Double,
     val batteryLevel: Int? = null,
-    val isOnline: Boolean = true,
-    val recordedAt: LocalDateTime? = null,
+    val isValid: Boolean = true,
+    val recordedAt: String? = null,
 )
 
 @Serializable
@@ -35,10 +32,9 @@ data class BindPropertySensorRequestDto(
 )
 
 @Serializable
-data class PropertySensorResponseDto(
-    val propertyId: String,
-    val deviceId: String,
-    val createdAt: Instant? = null,
+data class UpdatePropertySensorRequestDto(
+    val label: String? = null,
+    val active: Boolean? = null,
 )
 
 @Serializable
@@ -47,7 +43,7 @@ data class SensorReadingDto(
     val temperature: Double? = null,
     val humidity: Double? = null,
     val luminosity: Double? = null,
-    val recordedAt: Instant? = null,
+    val recordedAt: String? = null,
 )
 
 @Serializable
@@ -58,12 +54,12 @@ data class SensorPropertyMetricDto(
     val temperature: Double? = null,
     val humidity: Double? = null,
     val luminosity: Double? = null,
-    val recordedAt: Instant? = null,
+    val recordedAt: String? = null,
 )
 
 @Serializable
 data class HourlySensorMetricDto(
-    val bucketStart: Instant? = null,
+    val bucketStart: String? = null,
     val sampleCount: Int = 0,
     val temperatureAvg: Double? = null,
     val temperatureMin: Double? = null,

@@ -49,7 +49,7 @@ import br.com.semesperanca.frontendleads.presentation.properties.propertyFormDef
 import br.com.semesperanca.frontendleads.presentation.properties.propertyFormSections
 import br.com.semesperanca.frontendleads.presentation.properties.toCreatePropertyRequest
 import br.com.semesperanca.frontendleads.presentation.properties.toUpdatePropertyRequest
-import br.com.semesperanca.frontendleads.presentation.sensors.AssociateDeviceFormScreen
+import br.com.semesperanca.frontendleads.presentation.sensors.SensorDetailScreen
 import br.com.semesperanca.frontendleads.presentation.teams.TeamFormScreen
 import br.com.semesperanca.frontendleads.presentation.teams.TeamsScreen
 import br.com.semesperanca.frontendleads.presentation.teams.TeamsViewModel
@@ -245,7 +245,15 @@ fun AppNavigation() {
                                     ),
                                 )
                             },
-                            onAssociateDevice = { navigator.navigate(AppNavKey.AssociateDevice) },
+                            onSensorClick = { sensor ->
+                                navigator.navigate(
+                                    AppNavKey.SensorDetail(
+                                        deviceId = sensor.deviceId,
+                                        propertyId = sensor.propertyId,
+                                        propertyTitle = sensor.propertyTitle,
+                                    ),
+                                )
+                            },
                         )
                     }
 
@@ -285,8 +293,13 @@ fun AppNavigation() {
                         )
                     }
 
-                    entry<AppNavKey.AssociateDevice> {
-                        AssociateDeviceFormScreen(onBack = { navigator.goBack() })
+                    entry<AppNavKey.SensorDetail> { key ->
+                        SensorDetailScreen(
+                            deviceId = key.deviceId,
+                            initialPropertyId = key.propertyId,
+                            initialPropertyTitle = key.propertyTitle,
+                            onBack = { navigator.goBack() },
+                        )
                     }
 
                     entry<AppNavKey.Agencies> {
