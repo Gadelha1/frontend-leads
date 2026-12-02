@@ -32,6 +32,12 @@ data class BindPropertySensorRequestDto(
 )
 
 @Serializable
+data class UpdatePropertySensorRequestDto(
+    val label: String? = null,
+    val active: Boolean? = null,
+)
+
+@Serializable
 data class SensorReadingDto(
     val deviceId: String,
     val temperature: Double? = null,

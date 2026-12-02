@@ -5,6 +5,7 @@ import br.com.semesperanca.frontendleads.data.dto.PropertySensorDto
 import br.com.semesperanca.frontendleads.data.dto.SensorMetricDto
 import br.com.semesperanca.frontendleads.data.dto.SensorPropertyMetricDetailDto
 import br.com.semesperanca.frontendleads.data.dto.SensorPropertyMetricDto
+import br.com.semesperanca.frontendleads.data.dto.UpdatePropertySensorRequestDto
 import io.ktor.client.request.parameter
 
 class SensorApi(private val client: ApiClient) {
@@ -43,4 +44,13 @@ class SensorApi(private val client: ApiClient) {
 
     suspend fun unbind(propertyId: String): ApiResult<Unit> =
         client.delete("/sensor-property-metrics/$propertyId")
+
+    /** Atualiza label e situação (ativo/inativo) de um vínculo sensor <-> imóvel. */
+    suspend fun updateBinding(
+        id: String,
+        request: UpdatePropertySensorRequestDto,
+    ): ApiResult<PropertySensorDto> = client.put("/property-sensors/$id", request)
+
+    /** Remove o vínculo sensor <-> imóvel mantendo o dispositivo e suas leituras. */
+    suspend fun deleteBinding(id: String): ApiResult<Unit> = client.delete("/property-sensors/$id")
 }

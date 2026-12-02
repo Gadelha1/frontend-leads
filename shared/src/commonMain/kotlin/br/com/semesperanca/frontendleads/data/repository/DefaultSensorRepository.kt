@@ -4,6 +4,7 @@ import br.com.semesperanca.frontendleads.data.dto.PropertySensorDto
 import br.com.semesperanca.frontendleads.data.dto.SensorMetricDto
 import br.com.semesperanca.frontendleads.data.dto.SensorPropertyMetricDetailDto
 import br.com.semesperanca.frontendleads.data.dto.SensorPropertyMetricDto
+import br.com.semesperanca.frontendleads.data.dto.UpdatePropertySensorRequestDto
 import br.com.semesperanca.frontendleads.data.remote.ApiResult
 import br.com.semesperanca.frontendleads.data.remote.SensorApi
 import br.com.semesperanca.frontendleads.domain.repository.SensorRepository
@@ -29,4 +30,11 @@ class DefaultSensorRepository(private val sensorApi: SensorApi) : SensorReposito
     ): ApiResult<PropertySensorDto> = sensorApi.bind(propertyId, deviceId)
 
     override suspend fun unbindSensor(propertyId: String): ApiResult<Unit> = sensorApi.unbind(propertyId)
+
+    override suspend fun updateBinding(
+        id: String,
+        request: UpdatePropertySensorRequestDto,
+    ): ApiResult<PropertySensorDto> = sensorApi.updateBinding(id, request)
+
+    override suspend fun deleteBinding(id: String): ApiResult<Unit> = sensorApi.deleteBinding(id)
 }

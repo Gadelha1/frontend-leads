@@ -4,6 +4,7 @@ import br.com.semesperanca.frontendleads.data.dto.PropertySensorDto
 import br.com.semesperanca.frontendleads.data.dto.SensorMetricDto
 import br.com.semesperanca.frontendleads.data.dto.SensorPropertyMetricDetailDto
 import br.com.semesperanca.frontendleads.data.dto.SensorPropertyMetricDto
+import br.com.semesperanca.frontendleads.data.dto.UpdatePropertySensorRequestDto
 import br.com.semesperanca.frontendleads.data.remote.ApiResult
 
 interface SensorRepository {
@@ -23,4 +24,8 @@ interface SensorRepository {
     suspend fun bindSensor(propertyId: String, deviceId: String): ApiResult<PropertySensorDto>
 
     suspend fun unbindSensor(propertyId: String): ApiResult<Unit>
+
+    suspend fun updateBinding(id: String, request: UpdatePropertySensorRequestDto): ApiResult<PropertySensorDto>
+
+    suspend fun deleteBinding(id: String): ApiResult<Unit>
 }
