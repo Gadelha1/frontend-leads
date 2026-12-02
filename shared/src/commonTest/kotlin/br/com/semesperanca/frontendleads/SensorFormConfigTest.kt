@@ -18,21 +18,32 @@ class SensorFormConfigTest {
         )
 
     @Test
-    fun associationFormHasOnlyPropertyDropdown() {
+    fun associationFormHasLabelAndPropertyFields() {
         val fields = sensorAssociationSections(listOf(property)).flatMap { it.fields }
 
-        assertEquals(1, fields.size)
-        assertEquals("propertyId", fields.single().key)
-        assertEquals(FormFieldType.DROPDOWN, fields.single().type)
-        assertTrue(fields.single().required)
-        assertEquals("prop-1", fields.single().options.single().value)
-        assertEquals("Apartamento Centro", fields.single().options.single().label)
+        assertEquals(2, fields.size)
+
+        val label = fields.first { it.key == "label" }
+        assertEquals(FormFieldType.TEXT, label.type)
+        assertEquals(100, label.maxLength)
+
+        val propertyField = fields.first { it.key == "propertyId" }
+        assertEquals(FormFieldType.DROPDOWN, propertyField.type)
+        assertTrue(propertyField.required)
+        assertEquals("prop-1", propertyField.options.single().value)
+        assertEquals("Apartamento Centro", propertyField.options.single().label)
     }
 
     @Test
-    fun defaultsPreFillBoundProperty() {
+    fun defaultsPreFillBoundPropertyAndLabel() {
         assertEquals(mapOf("propertyId" to "prop-1"), sensorAssociationDefaults("prop-1"))
+        assertEquals(
+            mapOf("label" to "Sensor da sala", "propertyId" to "prop-1"),
+            sensorAssociationDefaults("prop-1", "Sensor da sala"),
+        )
+        assertEquals(mapOf("label" to "Sensor da sala"), sensorAssociationDefaults(null, "Sensor da sala"))
         assertEquals(emptyMap(), sensorAssociationDefaults(null))
         assertEquals(emptyMap(), sensorAssociationDefaults("  "))
+        assertEquals(emptyMap(), sensorAssociationDefaults("  ", "  "))
     }
 }
