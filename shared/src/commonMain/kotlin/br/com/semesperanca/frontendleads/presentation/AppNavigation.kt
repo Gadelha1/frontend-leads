@@ -220,6 +220,8 @@ fun AppNavigation() {
                         ActivityFormScreen(
                             isEditing = key.id != null,
                             values = values,
+                            leads = state.leads,
+                            properties = state.properties,
                             onValueChange = { k, v -> values[k] = v },
                             isLoading = state.isLoading,
                             error = state.error,
