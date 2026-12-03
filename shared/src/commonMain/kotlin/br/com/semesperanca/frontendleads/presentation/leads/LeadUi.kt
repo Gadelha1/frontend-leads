@@ -32,10 +32,11 @@ enum class LeadFilter(val label: String) {
 }
 
 private fun formatPhone(digits: String): String =
-    if (digits.isEmpty()) {
-        digits
-    } else {
-        "(${digits.take(2)}) ${digits.substring(2, minOf(7, digits.length))}-${digits.substring(7, minOf(11, digits.length))}"
+    when {
+        digits.isEmpty() -> digits
+        digits.length == 11 -> "(${digits.take(2)}) ${digits.substring(2, 7)}-${digits.substring(7, 11)}"
+        digits.length == 10 -> "(${digits.take(2)}) ${digits.substring(2, 6)}-${digits.substring(6, 10)}"
+        else -> digits
     }
 
 fun LeadDto.toLeadUi(): LeadUi {

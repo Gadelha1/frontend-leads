@@ -80,44 +80,56 @@ class LeadsViewModel(
         searchJob?.cancel()
         requestInFlight = true
         viewModelScope.launch {
-            val query = _uiState.value.searchQuery
-            _uiState.update {
-                it.copy(
-                    isLoading = true,
-                    isLoadingMore = false,
-                    isRefreshing = refresh,
-                    error = null,
-                )
-            }
-            when (val result = fetchRemoteLeads(query)) {
-                is ApiResult.Success -> {
-                    val all = applyLocalFilters(
-                        applyOverrides(result.data.leads).filter { it.matchesSearch(query) },
-                        _uiState.value.activeFilter,
+            try {
+                val query = _uiState.value.searchQuery
+                _uiState.update {
+                    it.copy(
+                        isLoading = true,
+                        isLoadingMore = false,
+                        isRefreshing = refresh,
+                        error = null,
                     )
-                    val slice = all.take(PAGE_SIZE)
-                    lastKnownTotal = result.data.total
-                    _uiState.update {
+                }
+                when (val result = fetchRemoteLeads(query)) {
+                    is ApiResult.Success -> {
+                        val all = applyLocalFilters(
+                            applyOverrides(result.data.leads).filter { it.matchesSearch(query) },
+                            _uiState.value.activeFilter,
+                        )
+                        val slice = all.take(PAGE_SIZE)
+                        lastKnownTotal = result.data.total
+                        _uiState.update {
+                            it.copy(
+                                leads = slice.map { it.withNewFlag() },
+                                cacheLeads = if (slice.isNotEmpty()) slice.map { it.withNewFlag() } else it.cacheLeads,
+                                isLoading = false,
+                                isRefreshing = false,
+                                hasMore = all.size > PAGE_SIZE,
+                                hasNewLeads = false,
+                                newLeadsCount = 0,
+                            )
+                        }
+                    }
+                    is ApiResult.Error -> _uiState.update {
                         it.copy(
-                            leads = slice.map { it.withNewFlag() },
-                            cacheLeads = if (slice.isNotEmpty()) slice.map { it.withNewFlag() } else it.cacheLeads,
+                            error = "Erro ao carregar leads",
                             isLoading = false,
                             isRefreshing = false,
-                            hasMore = all.size > PAGE_SIZE,
-                            hasNewLeads = false,
-                            newLeadsCount = 0,
                         )
                     }
                 }
-                is ApiResult.Error -> _uiState.update {
+            } catch (t: Throwable) {
+                if (t is kotlinx.coroutines.CancellationException) throw t
+                _uiState.update {
                     it.copy(
                         error = "Erro ao carregar leads",
                         isLoading = false,
                         isRefreshing = false,
                     )
                 }
+            } finally {
+                requestInFlight = false
             }
-            requestInFlight = false
         }
     }
 
@@ -187,28 +199,35 @@ class LeadsViewModel(
         val state = _uiState.value
         if (!state.hasMore || state.isLoading || state.isLoadingMore) return
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoadingMore = true) }
-            delay(MIN_LOAD_MORE_MS)
-            val nextPage = page + 1
-            val query = state.searchQuery
-            when (val result = fetchRemoteLeads(query)) {
-                is ApiResult.Success -> {
-                    val all = applyLocalFilters(
-                        applyOverrides(result.data.leads).filter { it.matchesSearch(query) },
-                        _uiState.value.activeFilter,
-                    )
-                    val start = page * PAGE_SIZE
-                    val slice = all.drop(start).take(PAGE_SIZE)
-                    page = nextPage
-                    _uiState.update {
-                        it.copy(
-                            leads = it.leads + slice.map { it.withNewFlag() },
-                            isLoadingMore = false,
-                            hasMore = all.size > start + PAGE_SIZE,
+            try {
+                _uiState.update { it.copy(isLoadingMore = true) }
+                delay(MIN_LOAD_MORE_MS)
+                val nextPage = page + 1
+                val query = state.searchQuery
+                when (val result = fetchRemoteLeads(query)) {
+                    is ApiResult.Success -> {
+                        val all = applyLocalFilters(
+                            applyOverrides(result.data.leads).filter { it.matchesSearch(query) },
+                            _uiState.value.activeFilter,
                         )
+                        val start = page * PAGE_SIZE
+                        val slice = all.drop(start).take(PAGE_SIZE)
+                        page = nextPage
+                        _uiState.update {
+                            it.copy(
+                                leads = it.leads + slice.map { it.withNewFlag() },
+                                isLoadingMore = false,
+                                hasMore = all.size > start + PAGE_SIZE,
+                            )
+                        }
+                    }
+                    is ApiResult.Error -> _uiState.update {
+                        it.copy(error = "Erro ao carregar mais leads", isLoadingMore = false)
                     }
                 }
-                is ApiResult.Error -> _uiState.update {
+            } catch (t: Throwable) {
+                if (t is kotlinx.coroutines.CancellationException) throw t
+                _uiState.update {
                     it.copy(error = "Erro ao carregar mais leads", isLoadingMore = false)
                 }
             }
