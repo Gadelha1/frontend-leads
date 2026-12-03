@@ -42,6 +42,8 @@ import br.com.semesperanca.frontendleads.presentation.sensors.SensorDetailViewMo
 import br.com.semesperanca.frontendleads.presentation.sensors.SensorRefreshNotifier
 import br.com.semesperanca.frontendleads.presentation.sensors.SensorsViewModel
 import br.com.semesperanca.frontendleads.presentation.teams.TeamsViewModel
+import br.com.semesperanca.frontendleads.presentation.users.PasswordViewModel
+import br.com.semesperanca.frontendleads.presentation.users.UserFormViewModel
 import br.com.semesperanca.frontendleads.presentation.users.UsersViewModel
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
@@ -85,6 +87,8 @@ private val presentationModule =
         viewModelOf(::LoginViewModel)
         viewModelOf(::RegisterViewModel)
         viewModelOf(::UsersViewModel)
+        viewModelOf(::UserFormViewModel)
+        viewModelOf(::PasswordViewModel)
         viewModelOf(::TeamsViewModel)
         viewModelOf(::ActivitiesViewModel)
         viewModelOf(::RealEstateAgencyViewModel)

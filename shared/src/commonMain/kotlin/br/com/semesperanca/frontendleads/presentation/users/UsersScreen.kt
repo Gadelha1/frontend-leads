@@ -1,6 +1,7 @@
 package br.com.semesperanca.frontendleads.presentation.users
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun UsersScreen(
     onCreate: () -> Unit = {},
+    onEdit: (UserUi) -> Unit = {},
+    onResetPassword: (UserUi) -> Unit = {},
     viewModel: UsersViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -45,10 +48,11 @@ fun UsersScreen(
     Column(modifier = Modifier.fillMaxSize().background(AppColors.Gray50)) {
         if (!uiState.error.isNullOrBlank()) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(AppColors.Red50)
-                    .padding(12.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .background(AppColors.Red50)
+                        .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -90,20 +94,53 @@ fun UsersScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(uiState.displayUsers) { user ->
-                            UserCard(user = user)
+                            UserCard(
+                                user = user,
+                                onMore = { viewModel.openActionSheet(user.id) },
+                            )
                         }
                     }
                 }
             }
 
-            AddButton(
-                onClick = onCreate,
-                size = 56,
-                contentDescription = "Novo usuário",
-                modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
-            )
+            if (uiState.canEdit) {
+                AddButton(
+                    onClick = onCreate,
+                    size = 56,
+                    contentDescription = "Novo usuário",
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
+                )
+            }
         }
     }
+
+    UserActionSheet(
+        isOpen = uiState.actionSheetUser != null,
+        onClose = viewModel::closeActionSheet,
+        user = uiState.actionSheetUser,
+        canEdit = uiState.canEdit,
+        canToggle = uiState.canToggle,
+        canDelete = uiState.canDelete,
+        canResetPassword = uiState.canResetPassword,
+        onEdit = { id ->
+            uiState.users.firstOrNull { it.id == id }?.let(onEdit)
+        },
+        onToggleActive = { id ->
+            uiState.users.firstOrNull { it.id == id }?.let { user ->
+                viewModel.toggleActiveUser(id, user.role.toUserType())
+            }
+        },
+        onResetPassword = { id ->
+            uiState.users.firstOrNull { it.id == id }?.let { user ->
+                onResetPassword(user)
+            }
+        },
+        onDelete = { id ->
+            uiState.users.firstOrNull { it.id == id }?.let { user ->
+                viewModel.deleteUser(id, user.role.toUserType())
+            }
+        },
+    )
 }
 
 @Composable
@@ -129,9 +166,12 @@ private fun UsersEmptyState() {
 }
 
 @Composable
-private fun UserCard(user: UserUi) {
+private fun UserCard(
+    user: UserUi,
+    onMore: () -> Unit,
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable { onMore() },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = AppColors.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
@@ -142,6 +182,11 @@ private fun UserCard(user: UserUi) {
             Text(text = user.email, color = AppColors.Gray500, fontSize = 13.sp)
             Spacer(modifier = Modifier.height(8.dp))
             Text(text = "Tipo: ${user.role.label}", color = AppColors.Gray600, fontSize = 13.sp)
+            Text(
+                text = "Status: ${if (user.active) "Ativo" else "Inativo"}",
+                color = if (user.active) AppColors.Emerald600 else AppColors.Red600,
+                fontSize = 13.sp,
+            )
             user.creci?.let {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(text = "CRECI: $it", color = AppColors.Gray600, fontSize = 13.sp)

@@ -40,6 +40,7 @@ import br.com.semesperanca.frontendleads.resources.Res
 import br.com.semesperanca.frontendleads.resources.apartment
 import br.com.semesperanca.frontendleads.resources.calendar_month
 import br.com.semesperanca.frontendleads.resources.domain
+import br.com.semesperanca.frontendleads.resources.edit
 import br.com.semesperanca.frontendleads.resources.groups
 import br.com.semesperanca.frontendleads.resources.list
 import br.com.semesperanca.frontendleads.resources.logout
@@ -65,12 +66,18 @@ fun MainTabsScreen(
     currentTopLevel: AppNavKey,
     onTabClick: (AppNavKey) -> Unit,
     onLogout: () -> Unit,
+    onChangePassword: () -> Unit = {},
+    canViewUsers: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
+    val tabs = MainTab.entries.filter { it != MainTab.USUARIOS || canViewUsers }
 
     Column(modifier = Modifier.fillMaxSize().background(AppColors.Gray50)) {
-        Header(onLogoutClick = { showLogoutDialog = true })
+        Header(
+            onChangePasswordClick = onChangePassword,
+            onLogoutClick = { showLogoutDialog = true },
+        )
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             content()
         }
@@ -89,8 +96,8 @@ fun MainTabsScreen(
                         .height(56.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MainTab.entries.forEach { tab ->
-                    TabBarItem(
+            tabs.forEach { tab ->
+                TabBarItem(
                         title = tab.label,
                         icon = tab.icon,
                         selected = currentTopLevel == tab.key,
@@ -136,7 +143,10 @@ fun MainTabsScreen(
 }
 
 @Composable
-private fun Header(onLogoutClick: () -> Unit) {
+private fun Header(
+    onChangePasswordClick: () -> Unit,
+    onLogoutClick: () -> Unit,
+) {
     Row(
         modifier =
             Modifier
@@ -152,6 +162,13 @@ private fun Header(onLogoutClick: () -> Unit) {
             fontWeight = FontWeight.Bold,
         )
         Spacer(modifier = Modifier.weight(1f))
+        IconButton(onClick = onChangePasswordClick) {
+            Icon(
+                painter = painterResource(Res.drawable.edit),
+                contentDescription = "Minha senha",
+                tint = AppColors.Gray700,
+            )
+        }
         IconButton(onClick = onLogoutClick) {
             Icon(
                 painter = painterResource(Res.drawable.logout),
