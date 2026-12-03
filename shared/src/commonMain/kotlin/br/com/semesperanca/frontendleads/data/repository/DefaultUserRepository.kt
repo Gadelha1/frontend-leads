@@ -37,7 +37,7 @@ private fun ManagerDto.toSummary() =
         role = role.orEmpty().ifBlank { "MANAGER" },
         type = UserType.MANAGER,
         branchOfficeId = branchOfficeId,
-        active = active,
+        active = active ?: true,
         createdAt = createdAt,
     )
 
@@ -57,7 +57,6 @@ private fun BranchOwnerDto.toSummary() =
 class DefaultUserRepository(
     private val api: UserApi,
 ) : UserRepository {
-
     override suspend fun listUsers(): ApiResult<List<UserSummary>> {
         val agents = api.listAgents()
         val managers = api.listManagers()
@@ -85,17 +84,6 @@ class DefaultUserRepository(
         when (val result = api.createManager(body)) {
             is ApiResult.Success -> ApiResult.Success(result.data.toSummary())
             is ApiResult.Error -> result
-        (managers as ApiResult.Success).data.content.forEach { d ->
-            merged += UserSummary(
-                id = d.id.orEmpty(),
-                name = d.name.orEmpty(),
-                email = d.email.orEmpty(),
-                role = d.role.orEmpty().ifBlank { "MANAGER" },
-                type = UserType.MANAGER,
-                branchOfficeId = d.branchOfficeId,
-                active = d.active ?: true,
-                createdAt = d.createdAt,
-            )
         }
 
     override suspend fun createBranchOwner(body: CreateBranchOwnerRequest): ApiResult<UserSummary> =
@@ -104,47 +92,47 @@ class DefaultUserRepository(
             is ApiResult.Error -> result
         }
 
-    override suspend fun updateAgent(id: String, body: UpdateAgentRequest): ApiResult<UserSummary> =
+    override suspend fun updateAgent(
+        id: String,
+        body: UpdateAgentRequest,
+    ): ApiResult<UserSummary> =
         when (val result = api.updateAgent(id, body)) {
             is ApiResult.Success -> ApiResult.Success(result.data.toSummary())
             is ApiResult.Error -> result
         }
 
-    override suspend fun updateManager(id: String, body: UpdateManagerRequest): ApiResult<UserSummary> =
+    override suspend fun updateManager(
+        id: String,
+        body: UpdateManagerRequest,
+    ): ApiResult<UserSummary> =
         when (val result = api.updateManager(id, body)) {
             is ApiResult.Success -> ApiResult.Success(result.data.toSummary())
             is ApiResult.Error -> result
         }
 
-    override suspend fun updateBranchOwner(id: String, body: UpdateBranchOwnerRequest): ApiResult<UserSummary> =
+    override suspend fun updateBranchOwner(
+        id: String,
+        body: UpdateBranchOwnerRequest,
+    ): ApiResult<UserSummary> =
         when (val result = api.updateBranchOwner(id, body)) {
             is ApiResult.Success -> ApiResult.Success(result.data.toSummary())
             is ApiResult.Error -> result
-    override suspend fun createManager(body: CreateManagerRequest): ApiResult<UserSummary> =
-        when (val r = api.createManager(body)) {
-            is ApiResult.Success -> ApiResult.Success(
-                UserSummary(
-                    id = r.data.id.orEmpty(),
-                    name = r.data.name.orEmpty(),
-                    email = r.data.email.orEmpty(),
-                    role = r.data.role.orEmpty().ifBlank { "MANAGER" },
-                    type = UserType.MANAGER,
-                    branchOfficeId = r.data.branchOfficeId,
-                    active = r.data.active ?: true,
-                    createdAt = r.data.createdAt,
-                )
-            )
-            is ApiResult.Error -> r
         }
 
-    override suspend fun toggleActiveUser(id: String, type: UserType): ApiResult<Unit> =
+    override suspend fun toggleActiveUser(
+        id: String,
+        type: UserType,
+    ): ApiResult<Unit> =
         when (type) {
             UserType.AGENT -> api.toggleActiveAgent(id)
             UserType.MANAGER -> api.toggleActiveManager(id)
             UserType.BRANCH_OWNER -> api.toggleActiveBranchOwner(id)
         }
 
-    override suspend fun deleteUser(id: String, type: UserType): ApiResult<Unit> =
+    override suspend fun deleteUser(
+        id: String,
+        type: UserType,
+    ): ApiResult<Unit> =
         when (type) {
             UserType.AGENT -> api.deleteAgent(id)
             UserType.MANAGER -> api.deleteManager(id)
@@ -157,9 +145,16 @@ class DefaultUserRepository(
         body: ResetPasswordRequest,
     ): ApiResult<Unit> =
         when (type) {
-            UserType.AGENT -> api.resetPasswordAgent(id, body)
-            UserType.MANAGER -> api.resetPasswordManager(id, body)
-            UserType.BRANCH_OWNER ->
+            UserType.AGENT -> {
+                api.resetPasswordAgent(id, body)
+            }
+
+            UserType.MANAGER -> {
+                api.resetPasswordManager(id, body)
+            }
+
+            UserType.BRANCH_OWNER -> {
                 ApiResult.Error("Responsável não possui redefinição de senha pelo administrador")
+            }
         }
 }
