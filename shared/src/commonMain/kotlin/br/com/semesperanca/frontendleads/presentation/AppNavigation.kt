@@ -14,9 +14,9 @@ import br.com.semesperanca.frontendleads.data.dto.PropertyDto
 import br.com.semesperanca.frontendleads.data.dto.RealEstateAgencyDto
 import br.com.semesperanca.frontendleads.data.dto.TeamDto
 import br.com.semesperanca.frontendleads.data.storage.SessionStorage
-import br.com.semesperanca.frontendleads.presentation.activities.ActivityFormScreen
 import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesScreen
 import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesViewModel
+import br.com.semesperanca.frontendleads.presentation.activities.ActivityFormScreen
 import br.com.semesperanca.frontendleads.presentation.activities.activityFormDefaults
 import br.com.semesperanca.frontendleads.presentation.activities.toCreateActivityRequest
 import br.com.semesperanca.frontendleads.presentation.activities.toUpdateActivityRequest
@@ -179,6 +179,7 @@ fun AppNavigation() {
                         TeamFormScreen(
                             isEditing = key.id != null,
                             values = values,
+                            managers = state.managers,
                             onValueChange = { k, v -> values[k] = v },
                             isLoading = state.isLoading,
                             error = state.error,

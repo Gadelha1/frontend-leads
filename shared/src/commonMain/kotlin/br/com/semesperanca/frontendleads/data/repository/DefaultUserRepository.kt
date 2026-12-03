@@ -49,7 +49,7 @@ class DefaultUserRepository(
                 role = d.role.orEmpty().ifBlank { "MANAGER" },
                 type = UserType.MANAGER,
                 branchOfficeId = d.branchOfficeId,
-                active = d.active,
+                active = d.active ?: true,
                 createdAt = d.createdAt,
             )
         }
@@ -99,7 +99,7 @@ class DefaultUserRepository(
                     role = r.data.role.orEmpty().ifBlank { "MANAGER" },
                     type = UserType.MANAGER,
                     branchOfficeId = r.data.branchOfficeId,
-                    active = r.data.active,
+                    active = r.data.active ?: true,
                     createdAt = r.data.createdAt,
                 )
             )

@@ -54,31 +54,6 @@ fun TeamsScreen(
     val state by viewModel.uiState.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
 
-    if (state.showForm) {
-        val editing = state.editingTeam
-        val formValues = remember(editing) {
-            mutableStateMapOf<String, String>().apply { putAll(teamFormDefaults(editing)) }
-        }
-        TeamFormScreen(
-            isEditing = editing != null,
-            values = formValues,
-            managers = state.managers,
-            onValueChange = { k, v -> formValues[k] = v },
-            isLoading = state.isLoading,
-            error = state.error,
-            onSubmit = {
-                if (editing != null) {
-                    viewModel.update(editing.id!!, toUpdateTeamRequest(formValues))
-                } else {
-                    viewModel.create(toCreateTeamRequest(formValues))
-                }
-            },
-            onDismiss = { viewModel.dismissForm() },
-        )
-        return
-    }
-
-    }
     Box(modifier = Modifier.fillMaxSize().background(AppColors.Gray50)) {
         Column(modifier = Modifier.fillMaxSize()) {
             Spacer(modifier = Modifier.height(8.dp))
@@ -141,12 +116,17 @@ fun TeamsScreen(
 }
 
 @Composable
-private fun TeamCard(team: TeamDto, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun TeamCard(
+    team: TeamDto,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(AppColors.White, RoundedCornerShape(12.dp))
-            .padding(14.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(AppColors.White, RoundedCornerShape(12.dp))
+                .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -189,27 +169,19 @@ fun TeamFormScreen(
     onDismiss: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AppColors.Gray50),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(AppColors.Gray50),
     ) {
         SubHeader(title = if (isEditing) "Editar Time" else "Novo Time", onBack = onDismiss)
         DynamicForm(
-<<<<<<< HEAD
-            sections = teamFormSections,
-            values = values,
-            onValueChange = onValueChange,
-            onSubmit = onSubmit,
-            onClear = { teamFormFields.forEach { onValueChange(it.key, "") } },
-            modifier = Modifier.weight(1f),
-=======
-            fields = teamFormFields(managers),
+            sections = teamFormSections(managers),
             values = values,
             onValueChange = onValueChange,
             onSubmit = onSubmit,
             onClear = { teamFormFields(managers).forEach { onValueChange(it.key, "") } },
->>>>>>> 5407c1e (:sparkles: feat: replace manager ID input with dropdown showing manager names)
-            submitLabel = if (isEditing) "Gravar" else "Gravar",
+            modifier = Modifier.weight(1f),
             isLoading = isLoading,
             errorMessage = error,
         )
