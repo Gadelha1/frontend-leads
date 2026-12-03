@@ -1,6 +1,7 @@
 package br.com.semesperanca.frontendleads.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -14,25 +15,19 @@ import br.com.semesperanca.frontendleads.data.dto.PropertyDto
 import br.com.semesperanca.frontendleads.data.dto.RealEstateAgencyDto
 import br.com.semesperanca.frontendleads.data.dto.TeamDto
 import br.com.semesperanca.frontendleads.data.storage.SessionStorage
-import br.com.semesperanca.frontendleads.presentation.activities.ActivityFormScreen
 import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesScreen
 import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesViewModel
+import br.com.semesperanca.frontendleads.presentation.activities.ActivityFormScreen
 import br.com.semesperanca.frontendleads.presentation.activities.activityFormDefaults
 import br.com.semesperanca.frontendleads.presentation.activities.toCreateActivityRequest
 import br.com.semesperanca.frontendleads.presentation.activities.toUpdateActivityRequest
 import br.com.semesperanca.frontendleads.presentation.agencies.AgenciesTabScreen
 import br.com.semesperanca.frontendleads.presentation.agencies.RealEstateAgencyFormScreen
 import br.com.semesperanca.frontendleads.presentation.agencies.RealEstateAgencyViewModel
-import br.com.semesperanca.frontendleads.presentation.agencies.realEstateAgencyFormDefaults
-import br.com.semesperanca.frontendleads.presentation.agencies.toCreateRealEstateAgencyRequest
-import br.com.semesperanca.frontendleads.presentation.agencies.toUpdateRealEstateAgencyRequest
 import br.com.semesperanca.frontendleads.presentation.auth.LoginViewModel
 import br.com.semesperanca.frontendleads.presentation.branches.BranchOfficeFormScreen
 import br.com.semesperanca.frontendleads.presentation.branches.BranchOfficeViewModel
-import br.com.semesperanca.frontendleads.presentation.branches.branchOfficeFormDefaults
-import br.com.semesperanca.frontendleads.presentation.branches.branchOfficeStatusOf
-import br.com.semesperanca.frontendleads.presentation.branches.toCreateBranchOfficeRequest
-import br.com.semesperanca.frontendleads.presentation.branches.toUpdateBranchOfficeRequest
+import br.com.semesperanca.frontendleads.presentation.branches.branchOfficeFormSections
 import br.com.semesperanca.frontendleads.presentation.home.MainTabsScreen
 import br.com.semesperanca.frontendleads.presentation.leads.LeadDetailScreen
 import br.com.semesperanca.frontendleads.presentation.leads.LeadFormScreen
@@ -55,7 +50,7 @@ import br.com.semesperanca.frontendleads.presentation.properties.propertyFormDef
 import br.com.semesperanca.frontendleads.presentation.properties.propertyFormSections
 import br.com.semesperanca.frontendleads.presentation.properties.toCreatePropertyRequest
 import br.com.semesperanca.frontendleads.presentation.properties.toUpdatePropertyRequest
-import br.com.semesperanca.frontendleads.presentation.sensors.AssociateDeviceFormScreen
+import br.com.semesperanca.frontendleads.presentation.sensors.SensorDetailScreen
 import br.com.semesperanca.frontendleads.presentation.teams.TeamFormScreen
 import br.com.semesperanca.frontendleads.presentation.teams.TeamsScreen
 import br.com.semesperanca.frontendleads.presentation.teams.TeamsViewModel
@@ -196,6 +191,7 @@ fun AppNavigation() {
                         TeamFormScreen(
                             isEditing = key.id != null,
                             values = values,
+                            managers = state.managers,
                             onValueChange = { k, v -> values[k] = v },
                             isLoading = state.isLoading,
                             error = state.error,
@@ -232,6 +228,8 @@ fun AppNavigation() {
                         ActivityFormScreen(
                             isEditing = key.id != null,
                             values = values,
+                            leads = state.leads,
+                            properties = state.properties,
                             onValueChange = { k, v -> values[k] = v },
                             isLoading = state.isLoading,
                             error = state.error,
@@ -260,7 +258,15 @@ fun AppNavigation() {
                                     ),
                                 )
                             },
-                            onAssociateDevice = { navigator.navigate(AppNavKey.AssociateDevice) },
+                            onSensorClick = { sensor ->
+                                navigator.navigate(
+                                    AppNavKey.SensorDetail(
+                                        deviceId = sensor.deviceId,
+                                        propertyId = sensor.propertyId,
+                                        propertyTitle = sensor.propertyTitle,
+                                    ),
+                                )
+                            },
                         )
                     }
 
@@ -300,27 +306,24 @@ fun AppNavigation() {
                         )
                     }
 
-                    entry<AppNavKey.AssociateDevice> {
-                        AssociateDeviceFormScreen(onBack = { navigator.goBack() })
+                    entry<AppNavKey.SensorDetail> { key ->
+                        SensorDetailScreen(
+                            deviceId = key.deviceId,
+                            initialPropertyId = key.propertyId,
+                            initialPropertyTitle = key.propertyTitle,
+                            onBack = { navigator.goBack() },
+                        )
                     }
 
                     entry<AppNavKey.Agencies> {
                         AgenciesTabScreen(
                             onAgencyCreate = { navigator.navigate(AppNavKey.AgencyForm()) },
                             onAgencyEdit = { agency: RealEstateAgencyDto ->
-                                navigator.navigate(
-                                    AppNavKey.AgencyForm(id = agency.id, values = realEstateAgencyFormDefaults(agency)),
-                                )
+                                agency.id?.let { navigator.navigate(AppNavKey.AgencyForm(id = it)) }
                             },
                             onBranchCreate = { navigator.navigate(AppNavKey.BranchOfficeForm()) },
                             onBranchEdit = { office: BranchOfficeDto ->
-                                navigator.navigate(
-                                    AppNavKey.BranchOfficeForm(
-                                        id = office.id,
-                                        values = branchOfficeFormDefaults(office),
-                                        wasActive = office.active,
-                                    ),
-                                )
+                                office.id?.let { navigator.navigate(AppNavKey.BranchOfficeForm(id = it)) }
                             },
                         )
                     }
@@ -328,24 +331,18 @@ fun AppNavigation() {
                     entry<AppNavKey.AgencyForm> { key ->
                         val viewModel: RealEstateAgencyViewModel = koinViewModel()
                         val state by viewModel.uiState.collectAsState()
-                        val values =
-                            remember(key) {
-                                mutableStateMapOf<String, String>().apply { putAll(key.values) }
-                            }
+                        val id = key.id
+                        LaunchedEffect(id) {
+                            if (id == null) viewModel.startCreate() else viewModel.startEdit(id)
+                        }
                         RealEstateAgencyFormScreen(
-                            isEditing = key.id != null,
-                            values = values,
-                            onValueChange = { k, v -> values[k] = v },
-                            isLoading = state.isLoading,
+                            isEditing = id != null,
+                            values = state.formValues,
+                            onValueChange = viewModel::onFieldChange,
+                            isLoading = state.isSaving || state.isLoading,
                             error = state.error,
-                            onSubmit = {
-                                if (key.id != null) {
-                                    viewModel.update(key.id, toUpdateRealEstateAgencyRequest(values))
-                                } else {
-                                    viewModel.create(toCreateRealEstateAgencyRequest(values))
-                                }
-                                navigator.goBack()
-                            },
+                            onSubmit = { viewModel.save { navigator.goBack() } },
+                            onClear = viewModel::clearFields,
                             onDismiss = { navigator.goBack() },
                         )
                     }
@@ -353,29 +350,19 @@ fun AppNavigation() {
                     entry<AppNavKey.BranchOfficeForm> { key ->
                         val viewModel: BranchOfficeViewModel = koinViewModel()
                         val state by viewModel.uiState.collectAsState()
-                        val values =
-                            remember(key) {
-                                mutableStateMapOf<String, String>().apply { putAll(key.values) }
-                            }
+                        val id = key.id
+                        LaunchedEffect(id) {
+                            if (id == null) viewModel.startCreate() else viewModel.startEdit(id)
+                        }
                         BranchOfficeFormScreen(
-                            isEditing = key.id != null,
-                            values = values,
-                            onValueChange = { k, v -> values[k] = v },
-                            isLoading = state.isLoading,
+                            isEditing = id != null,
+                            sections = branchOfficeFormSections(state.branchOwners, isEditing = id != null),
+                            values = state.formValues,
+                            onValueChange = viewModel::onFieldChange,
+                            isLoading = state.isSaving || state.isLoading,
                             error = state.error,
-                            onSubmit = {
-                                if (key.id != null) {
-                                    viewModel.update(
-                                        id = key.id,
-                                        request = toUpdateBranchOfficeRequest(values),
-                                        active = branchOfficeStatusOf(values),
-                                        wasActive = key.wasActive,
-                                    )
-                                } else {
-                                    viewModel.create(toCreateBranchOfficeRequest(values))
-                                }
-                                navigator.goBack()
-                            },
+                            onSubmit = { viewModel.save { navigator.goBack() } },
+                            onClear = viewModel::clearFields,
                             onDismiss = { navigator.goBack() },
                         )
                     }

@@ -23,7 +23,7 @@ class SessionStorageTest {
 
     @Test
     fun `current user is read from jwt payload`() {
-        val payload = "eyJzdWIiOiJhMWIyYzNkNCIsInJvbGUiOiJSRUFMX0VTVEFURV9BR0VOVCIsImVtYWlsIjoiY29ycmV0b3JAdGVzdGUuY29tIiwiaWF0IjoxLCJleHAiOjJ9"
+        val payload = "eyJzdWIiOiJhMWIyYzNkNCIsInJvbGUiOiJSRUFMX0VTVEFURV9BR0VOVCIsImVtYWlsIjoiY29ycmV0b3JAdGVzdGUuY29tIiwiaWF0IjoxLCJleHAiOjQxMDI0NDQ4MDB9"
         val storage = SessionStorage(FakeStore())
         storage.token = "header.$payload.signature"
 

@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import br.com.semesperanca.frontendleads.data.dto.ManagerDto
 import br.com.semesperanca.frontendleads.data.dto.TeamDto
 import br.com.semesperanca.frontendleads.presentation.ui.AddButton
 import br.com.semesperanca.frontendleads.presentation.ui.AppColors
@@ -115,12 +116,17 @@ fun TeamsScreen(
 }
 
 @Composable
-private fun TeamCard(team: TeamDto, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun TeamCard(
+    team: TeamDto,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(AppColors.White, RoundedCornerShape(12.dp))
-            .padding(14.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(AppColors.White, RoundedCornerShape(12.dp))
+                .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -155,6 +161,7 @@ private fun TeamCard(team: TeamDto, onEdit: () -> Unit, onDelete: () -> Unit) {
 fun TeamFormScreen(
     isEditing: Boolean,
     values: Map<String, String>,
+    managers: List<ManagerDto>,
     onValueChange: (String, String) -> Unit,
     isLoading: Boolean,
     error: String?,
@@ -162,19 +169,19 @@ fun TeamFormScreen(
     onDismiss: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AppColors.Gray50),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(AppColors.Gray50),
     ) {
         SubHeader(title = if (isEditing) "Editar Time" else "Novo Time", onBack = onDismiss)
         DynamicForm(
-            sections = teamFormSections,
+            sections = teamFormSections(managers),
             values = values,
             onValueChange = onValueChange,
             onSubmit = onSubmit,
-            onClear = { teamFormFields.forEach { onValueChange(it.key, "") } },
+            onClear = { teamFormFields(managers).forEach { onValueChange(it.key, "") } },
             modifier = Modifier.weight(1f),
-            submitLabel = if (isEditing) "Gravar" else "Gravar",
             isLoading = isLoading,
             errorMessage = error,
         )

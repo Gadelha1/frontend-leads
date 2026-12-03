@@ -15,17 +15,6 @@ data class RealEstateAgentDto(
 )
 
 @Serializable
-data class ManagerDto(
-    val id: String? = null,
-    val name: String? = null,
-    val email: String? = null,
-    val branchOfficeId: String? = null,
-    val role: String? = null,
-    val active: Boolean = true,
-    val createdAt: String? = null,
-)
-
-@Serializable
 data class BranchOwnerDto(
     val id: String? = null,
     val realEstateAgencyId: String? = null,

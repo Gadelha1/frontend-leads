@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.com.semesperanca.frontendleads.data.dto.PropertyDto
+import br.com.semesperanca.frontendleads.presentation.sensors.SensorListItem
 import br.com.semesperanca.frontendleads.presentation.sensors.SensorsScreen
 import br.com.semesperanca.frontendleads.presentation.ui.AddButton
 import br.com.semesperanca.frontendleads.presentation.ui.AppColors
@@ -58,7 +59,7 @@ private enum class PropertiesTab(val label: String) {
 fun PropertiesScreen(
     onCreateProperty: () -> Unit = {},
     onEditProperty: (PropertyDto) -> Unit = {},
-    onAssociateDevice: () -> Unit = {},
+    onSensorClick: (SensorListItem) -> Unit = {},
 ) {
     val viewModel: PropertiesViewModel = koinViewModel()
     val state by viewModel.uiState.collectAsState()
@@ -72,7 +73,7 @@ fun PropertiesScreen(
                 onSelect = { selectedTab = it },
             )
             when (selectedTab) {
-                PropertiesTab.SENSORES -> SensorsScreen()
+                PropertiesTab.SENSORES -> SensorsScreen(onSensorClick = onSensorClick)
                 PropertiesTab.IMOVEIS -> {
                     SearchField(
                         query = searchQuery,
@@ -119,18 +120,15 @@ fun PropertiesScreen(
             }
         }
 
-        AddButton(
-            onClick = when (selectedTab) {
-                PropertiesTab.IMOVEIS -> onCreateProperty
-                PropertiesTab.SENSORES -> onAssociateDevice
-            },
-            size = 56,
-            contentDescription = when (selectedTab) {
-                PropertiesTab.IMOVEIS -> "Novo imóvel"
-                PropertiesTab.SENSORES -> "Associar dispositivo"
-            },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
-        )
+        // Na aba de sensores a associação é feita tocando no sensor da lista.
+        if (selectedTab == PropertiesTab.IMOVEIS) {
+            AddButton(
+                onClick = onCreateProperty,
+                size = 56,
+                contentDescription = "Novo imóvel",
+                modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
+            )
+        }
     }
 }
 

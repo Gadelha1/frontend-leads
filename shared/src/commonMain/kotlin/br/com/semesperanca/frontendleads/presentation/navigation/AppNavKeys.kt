@@ -41,16 +41,18 @@ sealed interface AppNavKey : NavKey {
     data class PropertyForm(val id: String? = null, val values: Map<String, String> = emptyMap()) : AppNavKey
 
     @Serializable
-    data object AssociateDevice : AppNavKey
+    data class SensorDetail(
+        val deviceId: String,
+        val propertyId: String? = null,
+        val propertyTitle: String? = null,
+    ) : AppNavKey
 
     @Serializable
-    data class AgencyForm(val id: String? = null, val values: Map<String, String> = emptyMap()) : AppNavKey
+    data class AgencyForm(val id: String? = null) : AppNavKey
 
     @Serializable
     data class BranchOfficeForm(
         val id: String? = null,
-        val values: Map<String, String> = emptyMap(),
-        val wasActive: Boolean = false,
     ) : AppNavKey
 
     @Serializable

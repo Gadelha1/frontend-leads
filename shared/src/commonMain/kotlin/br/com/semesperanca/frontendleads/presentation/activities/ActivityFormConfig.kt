@@ -2,6 +2,8 @@ package br.com.semesperanca.frontendleads.presentation.activities
 
 import br.com.semesperanca.frontendleads.data.dto.ActivityDto
 import br.com.semesperanca.frontendleads.data.dto.CreateActivityRequestDto
+import br.com.semesperanca.frontendleads.data.dto.LeadDto
+import br.com.semesperanca.frontendleads.data.dto.PropertyDto
 import br.com.semesperanca.frontendleads.data.dto.UpdateActivityRequestDto
 import br.com.semesperanca.frontendleads.presentation.ui.form.FormField
 import br.com.semesperanca.frontendleads.presentation.ui.form.FormFieldType
@@ -14,11 +16,23 @@ enum class ActivityCompleted(val value: String, val label: String) {
     DONE("true", "Concluída"),
 }
 
-val activityFormSections: List<FormSection> = listOf(
+fun activityFormSections(leads: List<LeadDto>, properties: List<PropertyDto>): List<FormSection> = listOf(
     FormSection(
         fields = listOf(
-            FormField(key = "leadId", label = "ID do Lead", required = true),
-            FormField(key = "propertyId", label = "ID do Imóvel (opcional)"),
+            FormField(
+                key = "leadId",
+                label = "Lead",
+                required = true,
+                type = FormFieldType.DROPDOWN,
+                options = leads.map { FormOption(value = it.id ?: "", label = it.name ?: it.email ?: "Sem nome") },
+            ),
+            FormField(
+                key = "propertyId",
+                label = "Imóvel (opcional)",
+                type = FormFieldType.DROPDOWN,
+                options = listOf(FormOption(value = "", label = "Nenhum")) + 
+                    properties.map { FormOption(value = it.id, label = it.title) },
+            ),
             FormField(key = "title", label = "Título", required = true, maxLength = 150),
             FormField(key = "description", label = "Descrição", required = true, type = FormFieldType.MULTILINE),
             FormField(
@@ -38,7 +52,8 @@ val activityFormSections: List<FormSection> = listOf(
     ),
 )
 
-val activityFormFields: List<FormField> = activityFormSections.flatMap { it.fields }
+fun activityFormFields(leads: List<LeadDto>, properties: List<PropertyDto>): List<FormField> = 
+    activityFormSections(leads, properties).flatMap { it.fields }
 
 fun activityFormDefaults(activity: ActivityDto? = null): Map<String, String> = mapOf(
     "leadId" to (activity?.leadId ?: ""),

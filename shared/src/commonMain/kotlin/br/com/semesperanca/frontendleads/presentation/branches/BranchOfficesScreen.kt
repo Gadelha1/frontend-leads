@@ -22,6 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -41,6 +42,7 @@ import br.com.semesperanca.frontendleads.presentation.ui.Pill
 import br.com.semesperanca.frontendleads.presentation.ui.SearchField
 import br.com.semesperanca.frontendleads.presentation.ui.SubHeader
 import br.com.semesperanca.frontendleads.presentation.ui.form.DynamicForm
+import br.com.semesperanca.frontendleads.presentation.ui.form.FormSection
 import br.com.semesperanca.frontendleads.resources.Res
 import br.com.semesperanca.frontendleads.resources.delete
 import br.com.semesperanca.frontendleads.resources.edit
@@ -56,6 +58,10 @@ fun BranchOfficesScreen(
     val viewModel: BranchOfficeViewModel = koinViewModel()
     val state by viewModel.uiState.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadOffices()
+    }
 
     Box(modifier = Modifier.fillMaxSize().background(AppColors.Gray50)) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -191,11 +197,13 @@ private fun BranchOfficeCard(
 @Composable
 fun BranchOfficeFormScreen(
     isEditing: Boolean,
+    sections: List<FormSection>,
     values: Map<String, String>,
     onValueChange: (String, String) -> Unit,
     isLoading: Boolean,
     error: String?,
     onSubmit: () -> Unit,
+    onClear: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     Column(
@@ -206,13 +214,12 @@ fun BranchOfficeFormScreen(
     ) {
         SubHeader(title = if (isEditing) "Editar Filial" else "Nova Filial", onBack = onDismiss)
         DynamicForm(
-            sections = branchOfficeFormSections,
+            sections = sections,
             values = values,
             onValueChange = onValueChange,
             onSubmit = onSubmit,
-            onClear = { branchOfficeFormFields.forEach { onValueChange(it.key, "") } },
+            onClear = onClear,
             modifier = Modifier.weight(1f),
-            submitLabel = "Gravar",
             isLoading = isLoading,
             errorMessage = error,
         )
