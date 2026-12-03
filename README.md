@@ -81,13 +81,9 @@ Para execução Android local, configure o SDK por ambiente/arquivo local padrã
 
 ## Exemplos de usuários/senhas para teste
 
-Usuários seedados pelo backend (`src/main/resources/db/migration/V017__seed_system_agency_and_admins.sql`, documentados no README do backend):
-
 | Perfil | E-mail | Senha |
 | --- | --- | --- |
 | FULL_ADMIN | `admin@semesperanca.com.br` | `admin123` |
-
-Observação: o backend também seedá `mrRobo@gmail.com` como `FULL_ADMIN`; a senha desse usuário não está documentada no backend. Para perfis Gerente/Corretor/Responsável, usar usuários criados no ambiente/backend.
 
 ## Divisão de responsabilidades por integrante
 
